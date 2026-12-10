@@ -7,7 +7,7 @@
 #pragma once
 
 #undef _GLOBAL_MENU_WEBSITE
-#define _GLOBAL_MENU_WEBSITE ""
+#define _GLOBAL_MENU_WEBSITE "https://github.com/wasc1/WAPhone"
 
 #undef _GLOBAL_MENU_HELP
 #define _GLOBAL_MENU_HELP ""

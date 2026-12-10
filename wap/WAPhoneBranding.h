@@ -22,7 +22,7 @@
 
 // Repositorio no GitHub, no formato "dono/repositorio".
 // Vazio = verificacao de atualizacao desativada.
-#define WAPHONE_GITHUB_REPO ""
+#define WAPHONE_GITHUB_REPO "wasc1/WAPhone"
 
 // Envio de crash reports para o servidor do MicroSIP: desativado.
 #define WAPHONE_SEND_CRASH_REPORTS 0

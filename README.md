@@ -109,10 +109,10 @@ O WAPhone verifica novas versões pelas **Releases do GitHub**. Se houver versã
 nova, ele avisa o usuário e abre a página da Release; nada é instalado sem o
 usuário aceitar.
 
-Configuração (uma única vez), em `wap/WAPhoneBranding.h`:
+Repositório configurado em `wap/WAPhoneBranding.h`:
 
 ```c
-#define WAPHONE_GITHUB_REPO "dono/repositorio"
+#define WAPHONE_GITHUB_REPO "wasc1/WAPhone"
 ```
 
 A cada versão:
@@ -145,6 +145,8 @@ Saída: `Release\WAPhone.exe` (+ `langpack_pt-BR.txt`).
 ---
 
 ## Licença
+
+Ver [LICENSE](LICENSE) (GNU GPL v2).
 
 O MicroSIP é distribuído sob a **GNU GPL v2**, e o WAPhone, como trabalho derivado,
 também. Quem distribuir o `WAPhone.exe` precisa disponibilizar o código-fonte
