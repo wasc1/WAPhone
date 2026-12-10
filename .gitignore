@@ -34,3 +34,6 @@ Contacts.xml
 # Pacotes/artefatos soltos
 *.zip
 *.7z
+
+# Arquivos de distribuicao (gerados por scripts/Build-Release.ps1)
+/dist/
