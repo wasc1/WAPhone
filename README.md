@@ -39,17 +39,15 @@ git diff upstream main -- . ":!wap"     # só as mudanças nos arquivos do Micro
 ### Pastas
 
 ```
-WAPhone/                  <- este repositório (código do app)
-  wap/                    <- TODO o código e arquivos próprios do WAPhone
-  scripts/                <- ferramentas (atualização do MicroSIP)
-  *.cpp, *.h, lib/, res/  <- código do MicroSIP (com ganchos mínimos)
-../pjlib, ../pjsip, ...   <- dependências (fora do repositório)
-../third_party, ../lib    <- dependências (fora do repositório)
+<pasta de trabalho>/      <- árvore do pjproject (montada por Setup-Dependencies.ps1)
+  build/vs/ pjlib/ pjsip/ pjmedia/ pjnath/ pjlib-util/
+  third_party/ lib/       <- bibliotecas compiladas
+  _deps/                  <- downloads e builds intermediários
+  WAPhone/                <- este repositório
+    wap/                  <- TODO o código e arquivos próprios do WAPhone
+    scripts/              <- ferramentas (dependências, atualização, versão)
+    *.cpp, *.h, lib/, res/  <- código do MicroSIP (com ganchos mínimos)
 ```
-
-O projeto espera as dependências **na pasta pai** (`..\pjlib`, `..\pjsip`,
-`..\pjmedia`, `..\pjnath`, `..\pjlib-util`, `..\third_party`, `..\lib`), como no
-MicroSIP original.
 
 ---
 
@@ -107,9 +105,9 @@ alternativa. São os pontos com mais chance de conflito numa atualização.
    manualmente e passe a pasta em `-Source`.
 3. Se houver conflitos, o script lista os arquivos. Resolva cada um mantendo
    o código novo do MicroSIP e reaplicando o gancho `// WAPHONE`.
-4. **Confira as dependências.** O MicroSIP costuma atualizar o PJSIP
-   (ex.: 3.22.3 usa pjproject 2.15.1, e a 3.23.4 passou para 2.17). Atualize e
-   recompile `..\pjlib`, `..\pjsip` etc. conforme a versão nova.
+4. **Confira as dependências.** Se a versão nova do MicroSIP usar um pjproject
+   mais novo ou outra biblioteca, ajuste as versões em
+   `scripts/Setup-Dependencies.ps1` e rode o script de novo.
 5. Compile, teste e finalize (`git add -A`, `git commit`).
 
 ---
@@ -159,25 +157,34 @@ A frequência da verificação segue a configuração original do MicroSIP
 
 ## Build
 
-- Visual Studio 2022 com o componente **MFC para v143** e o Windows SDK 10.0.19041.0
-- A partir do MicroSIP 3.23, o projeto deve ficar **dentro da árvore do pjproject**
-  (usa `..\build\vs\pjproject-vs14-common-config.props` para escolher toolset/SDK).
-  Layout esperado da pasta pai:
+Requisitos: Visual Studio 2022 ou Build Tools 2022 com **C++ (v143)**, **MFC** e o
+Windows SDK 10 (`winget install Microsoft.VisualStudio.2022.BuildTools`, com os
+componentes de C++ e MFC).
 
-  ```
-  pjproject/                 <- árvore do pjproject (versão usada pelo MicroSIP)
-    build/vs/                <- props de build do pjproject
-    pjlib/ pjsip/ pjmedia/ pjnath/ pjlib-util/
-    third_party/             <- inclui SQLiteCpp, bcg729, opus, sdl, ...
-    lib/                     <- libpjproject-*.lib compilada
-    WAPhone/                 <- este repositório
-  ```
+O projeto fica **dentro da árvore do pjproject**, como no MicroSIP 3.23+. A pasta
+pai deste repositório é montada automaticamente por:
 
-```
-MSBuild WAPhone.vcxproj /p:Configuration=Release /p:Platform=Win32 /m
+```powershell
+.\scripts\Setup-Dependencies.ps1
 ```
 
-Saída: `Release\WAPhone.exe` (+ `langpack_pt-BR.txt`).
+O script baixa, compila (Release/Win32) e organiza as dependências, com versões
+fixadas no próprio script:
+
+| Biblioteca  | Uso                              |
+|-------------|----------------------------------|
+| pjproject   | Motor SIP/áudio/vídeo            |
+| opus        | Codec Opus                       |
+| bcg729      | Codec G.729                      |
+| SQLiteCpp   | Banco de contatos e chamadas     |
+
+A configuração do pjproject usada pelo WAPhone fica em `wap/build/config_site.h`.
+
+Depois:
+
+```powershell
+.\scripts\Build-Release.ps1      # compila e gera dist\WAPhone-Setup.exe e dist\WAPhone-Portable.zip
+```
 
 ---
 
