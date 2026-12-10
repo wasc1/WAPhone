@@ -1,0 +1,36 @@
+# Saidas de build do Visual Studio
+/Debug/
+/Release/
+/x64/
+/Win32/
+/WAPhone/Release/
+/WAPhone/Debug/
+*.obj
+*.pch
+*.pdb
+*.ilk
+*.idb
+*.ipch
+*.tlog
+*.res
+*.exp
+*.iobj
+*.ipdb
+*.aps
+*.log
+
+# Estado local do Visual Studio
+.vs/
+*.sdf
+*.opensdf
+*.VC.db
+*.VC.opendb
+*.suo
+
+# Dados de execucao (configuracao e contatos do usuario)
+*.ini
+Contacts.xml
+
+# Pacotes/artefatos soltos
+*.zip
+*.7z
