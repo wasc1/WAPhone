@@ -2305,6 +2305,7 @@ void MainDlg::ApplyTheme()
 {
     CBaseDialog::ApplyTheme();
     m_bar.SetTheme(m_nLastDark == 1);
+    WAPhoneApplyTheme(); // WAPHONE
 }
 
 void MainDlg::InitUI()

@@ -616,10 +616,10 @@ BOOL Dialer::OnInitDialog()
     GetDlgItem(IDC_REDIAL)->SetFont(&m_font);
     GetDlgItem(IDC_DELETE)->SetFont(&m_font);
 
-    m_ButtonCall.m_FaceColor = WAPhoneTheme::Success(); // WAPHONE
-    m_ButtonCall.m_TextColor = WAPhoneTheme::AccentText();
-    m_ButtonEnd.m_FaceColor = WAPhoneTheme::Danger();
-    m_ButtonEnd.m_TextColor = WAPhoneTheme::AccentText();
+    m_ButtonCall.m_FaceColor = _GLOBAL_DIALER_CALL_COLOR;
+    m_ButtonCall.m_TextColor = RGB(255, 255, 255);
+    m_ButtonEnd.m_FaceColor = _GLOBAL_DIALER_END_COLOR;
+    m_ButtonEnd.m_TextColor = RGB(255, 255, 255);
     m_ButtonEnd.EnableWindow(m_ButtonEnd.IsWindowEnabled());
     m_ButtonCall.SetFont(&m_font_call);
     m_ButtonEnd.SetFont(&m_font_call);

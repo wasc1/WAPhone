@@ -1,6 +1,7 @@
 #include "stdafx.h"
 #include "LevelsSliderCtrl.h"
 #include "const.h"
+#include "wap/WAPhoneTheme.h" // WAPHONE
 
 BEGIN_MESSAGE_MAP(CLevelsSliderCtrl, CSliderCtrl)
     ON_NOTIFY_REFLECT(NM_CUSTOMDRAW, OnCustomDraw)
@@ -9,6 +10,7 @@ END_MESSAGE_MAP()
 void CLevelsSliderCtrl::OnCustomDraw(NMHDR* pNotifyStruct, LRESULT* result)
 {
     NMCUSTOMDRAW* pNmcd = (NMCUSTOMDRAW*)pNotifyStruct;
+    if (WAPhoneTheme::DrawSlider(this, pNmcd, result, IsActive)) return; // WAPHONE
 
     switch (pNmcd->dwDrawStage) {
     case CDDS_PREPAINT:

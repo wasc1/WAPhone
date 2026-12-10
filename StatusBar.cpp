@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "StatusBar.h"   
 #include "global.h"
+#include "wap/WAPhoneTheme.h" // WAPHONE
 
 BEGIN_MESSAGE_MAP(StatusBar, CStatusBar)
     //{{AFX_MSG_MAP(StatusBar)   
@@ -58,6 +59,7 @@ BOOL StatusBar::OnEraseBkgnd(CDC* pDC)
 {
     CRect rect;
     GetClientRect(&rect);
+    WAPhoneTheme::DrawStatusBackground(pDC, rect); return TRUE; // WAPHONE
 
     pDC->FillSolidRect(rect, m_bDark ? RGB(32, 32, 32) : RGB(240, 240, 240));
 
@@ -95,6 +97,7 @@ void StatusBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
     // Background
     dc.FillSolidRect(rect, m_bDark ? RGB(32, 32, 32) : RGB(240, 240, 240));
+    dc.FillSolidRect(rect, WAPhoneTheme::Window()); // WAPHONE
 
     // Get icon from status bar
     HICON hIcon = GetStatusBarCtrl().GetIcon(
@@ -126,6 +129,7 @@ void StatusBar::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
     GetPaneText(lpDrawItemStruct->itemID, text);
 
     dc.SetTextColor(m_bDark ? RGB(240, 240, 240) : RGB(32, 32, 32));
+    dc.SetTextColor(WAPhoneTheme::StatusText()); // WAPHONE
     dc.SetBkMode(TRANSPARENT);
 
     dc.DrawText(

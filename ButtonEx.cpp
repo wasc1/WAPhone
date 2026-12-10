@@ -17,8 +17,8 @@
  */
 
 #include "stdafx.h"
-#include "ButtonEx.h"   
 #include "wap/WAPhoneTheme.h" // WAPHONE
+#include "ButtonEx.h"   
 
  // CButtonEx   
 IMPLEMENT_DYNAMIC(CButtonEx, CMFCButton)
@@ -26,9 +26,6 @@ CButtonEx::CButtonEx()
 {
     m_nFlatStyle = CMFCButton::BUTTONSTYLE_NOBORDERS;
     m_bTransparent = false;
-    m_bDrawFocus = FALSE;
-    m_FaceColor = WAPhoneTheme::Accent();
-    m_TextColor = WAPhoneTheme::AccentText();
 }
 
 CButtonEx::~CButtonEx()
@@ -49,16 +46,19 @@ void CButtonEx::OnMouseMove(UINT nFlags, CPoint point)
 BOOL CButtonEx::EnableWindow(BOOL bEnable)
 {
     if (bEnable) {
-        m_FaceColor = WAPhoneTheme::Accent();
-        m_TextColor = WAPhoneTheme::AccentText();
         SetTextColor(m_TextColor);
         SetFaceColor(m_FaceColor, FALSE);
         Invalidate();
     }
     else {
-        SetTextColor(WAPhoneTheme::DisabledText());
-        SetFaceColor(WAPhoneTheme::DisabledSurface(), FALSE);
+        SetTextColor(RGB(0, 0, 0));
+        SetFaceColor(RGB(222, 222, 222), FALSE);
         Invalidate();
     }
     return CMFCButton::EnableWindow(bEnable);
+}
+
+void CButtonEx::DrawItem(LPDRAWITEMSTRUCT lpDIS) // WAPHONE
+{
+    WAPhoneTheme::DrawActionButton(this, lpDIS, m_bHighlighted || m_bHover);
 }

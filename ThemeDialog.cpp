@@ -19,6 +19,7 @@
 #include "stdafx.h"
 #include "ThemeDialog.h"
 #include "microsip.h"
+#include "wap/WAPhoneTheme.h" // WAPHONE
 
 #pragma comment(lib, "dwmapi.lib") 
 
@@ -113,6 +114,7 @@ void CThemeDialog::ApplyTheme()
         &size
     );
     BOOL currentDark = (value == 0);
+    currentDark = WAPhoneTheme::ResolveDark(currentDark); // WAPHONE
     if (m_nLastDark == -1 || currentDark != m_nLastDark) {
         m_nLastDark = currentDark;
         DwmSetWindowAttribute(

@@ -131,8 +131,14 @@ Fechar
 Sair
 [Always on Top]
 Sempre visivel
-[Dark Theme]
-Tema escuro
+[Theme]
+Tema
+[Follow Windows]
+Seguir o Windows
+[Light]
+Claro
+[Dark]
+Escuro
 [Compact Mode]
 Modo reduzido
 [Check for Updates]

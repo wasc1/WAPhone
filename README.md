@@ -76,17 +76,31 @@ O objetivo é que um `git merge upstream` gere o mínimo possível de conflitos.
 | `const.h`          | `#include "wap/WAPhoneBranding.h"` no final                    |
 | `define.h`         | `#include "wap/WAPhoneOverrides.h"` no final                   |
 | `mainDlg.h`        | `WAPHONE_MAINDLG_MEMBERS` no fim da classe                    |
-| `mainDlg.cpp`      | include do updater, message map, `WAPhoneBeforeCreate()`, `WAPhoneAdjustInitialSize()`, `WAPhoneAfterInitUI()`, `WAPhoneAppendMenuItems()`, `CheckUpdates()`, `OnUpdateCheckerLoaded()`, guarda do site |
+| `mainDlg.cpp`      | include do updater, message map, `WAPhoneBeforeCreate()`, `WAPhoneAdjustInitialSize()`, `WAPhoneAfterInitUI()`, `WAPhoneApplyTheme()` em `ApplyTheme()`, `WAPhoneAppendMenuItems()`, `CheckUpdates()`, `OnUpdateCheckerLoaded()`, guarda do site |
 | `microsip.cpp`     | crash report desativado (`WAPHONE_SEND_CRASH_REPORTS`)         |
 | `global.cpp`       | guarda do link de ajuda                                        |
 | `BaseDialog.*`     | `OnCtlColor` com o tema (todos os diálogos)                    |
+| `ThemeDialog.cpp`  | `WAPhoneTheme::ResolveDark()`: claro/escuro segue a escolha do menu Tema |
 | `lib/langpack.cpp` | carrega `langpack_pt-BR.txt` por padrão                        |
-| `WAPhone.vcxproj`  | renomeado de `microsip.vcxproj`; toolset v143, SDK 10, sem `opus.lib`, `<Import>` de `wap\WAPhone.targets` |
+| `WAPhone.vcxproj`  | renomeado de `microsip.vcxproj`; `<Import>` de `wap\WAPhone.targets` |
 
-Personalizações **visuais** que mudam o desenho de controles do MicroSIP
-(`ButtonBottom.cpp`, `ButtonDialer.cpp`, `ButtonEx.cpp`, `Dialer.cpp`,
-`res/dialog.rc2`, `res/main.rc2`) ficam no próprio arquivo, porque não há
-alternativa. São os pontos com mais chance de conflito numa atualização.
+Ganchos **visuais**: uma linha que entrega o desenho do controle ao
+`wap/WAPhoneTheme.cpp`.
+
+| Arquivo                | Gancho                                                   |
+|------------------------|----------------------------------------------------------|
+| `ButtonDialer.cpp`     | início de `DrawItem` → `WAPhoneTheme::DrawDialerKey()`    |
+| `ButtonEx.h/.cpp`      | `DrawItem` → `WAPhoneTheme::DrawActionButton()` (Ligar/Desligar) |
+| `ButtonBottom.cpp`     | início de `DrawItem` → `WAPhoneTheme::DrawChipButton()` (DND, AA...) |
+| `LevelsSliderCtrl.cpp` | início de `OnCustomDraw` → `WAPhoneTheme::DrawSlider()`   |
+| `StatusBar.cpp`        | fundo e cor do texto do tema                             |
+| `Dialer.cpp`           | fonte Segoe UI e cor dos sinais de volume                |
+| `res/dialog.rc2`       | fonte Segoe UI nos diálogos                              |
+| `res/main.rc2`         | copyright da WAP                                         |
+
+A barra de abas, o botão de menu e os botões de ícone (vídeo, mensagem, mudo)
+são redesenhados por subclass em `WAPhoneTheme::AttachTabControl()` e
+`AttachIconButton()`, sem tocar nos arquivos do MicroSIP.
 
 ---
 

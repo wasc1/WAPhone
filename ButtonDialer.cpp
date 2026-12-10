@@ -74,7 +74,7 @@ void CButtonDialer::PreSubclassWindow()
 	else {
 		dpiY = 96;
 	}
-	StringCchCopy(lf.lfFaceName, LF_FACESIZE, _T("Segoe UI")); // WAPHONE
+	StringCchCopy(lf.lfFaceName, LF_FACESIZE, _T("Microsoft Sans Serif"));
 	m_FontLetters.CreateFontIndirect(&lf);
 
 	DWORD dwStyle = ::GetClassLong(m_hWnd, GCL_STYLE);
@@ -112,6 +112,7 @@ void CButtonDialer::OnMouseMove(UINT nFlags, CPoint point)
 
 void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 {
+	{ CString text, letters; GetWindowText(text); if (forceNumeric || !m_map.Lookup(text, letters)) letters.Empty(); WAPhoneTheme::DrawDialerKey(lpDrawItemStruct, text, letters, forceNumeric, GetCapture() == this, dpiY); return; } // WAPHONE
 	CDC dc;
 	dc.Attach(lpDrawItemStruct->hDC);		//Get device context object
 	CRect rt;
@@ -133,7 +134,9 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
     }
 
     if (m_hTheme) {
-        WAPhoneTheme::DrawDialerKey(&dc, rt, (state & ODS_SELECTED) != 0, GetCapture() == this, dpiY); // WAPHONE
+        DrawThemeBackground(m_hTheme, dc.m_hDC,
+            BP_PUSHBUTTON, uStyleTheme,
+            rt, NULL);
     }
     else {
         UINT uStyle = DFCS_BUTTONPUSH;
@@ -154,7 +157,7 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	CString letters;
 	COLORREF crOldColor;
-    bool useTheme = false; // WAPHONE: texto com as cores do tema do WAPhone
+    bool useTheme = m_hTheme;
 	if (!forceNumeric && m_map.Lookup(strTemp, letters)) {
 		rtl.left += x14;
         if (useTheme) {
@@ -167,7 +170,7 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		// Do your text drawing
 		rtl.left += x12;
 		rtl.right -= x4;
-		crOldColor = dc.SetTextColor(WAPhoneTheme::MutedText());
+		crOldColor = dc.SetTextColor(RGB(127, 127, 127));
 		dc.DrawText(letters, rtl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 		dc.SetTextColor(crOldColor);
 		// Always select the old font back into the DC
@@ -175,10 +178,10 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	}
 	else {
 		if (forceNumeric) {
-			crOldColor = dc.SetTextColor(WAPhoneTheme::Text());
+			crOldColor = dc.SetTextColor(RGB(80, 80, 80));
 		}
 		else {
-			crOldColor = dc.SetTextColor(WAPhoneTheme::MutedText());
+			crOldColor = dc.SetTextColor(RGB(127, 127, 127));
 		}
 		dc.DrawText(strTemp, rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		dc.SetTextColor(crOldColor);

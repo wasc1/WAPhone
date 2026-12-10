@@ -7,8 +7,9 @@
 
 namespace WAPhoneSettings
 {
-	bool DarkTheme();
-	void SetDarkTheme(bool value);
+	// 0 = seguir o Windows, 1 = claro, 2 = escuro (WAPhoneTheme::Mode).
+	int ThemeMode();
+	void SetThemeMode(int value);
 
 	bool CompactMode();
 	void SetCompactMode(bool value);

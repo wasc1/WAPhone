@@ -1,9 +1,24 @@
 #pragma once
 
+// Visual do WAPhone: paleta clara/escura e desenho dos controles.
+// Os arquivos do MicroSIP chamam estas funcoes a partir de ganchos "// WAPHONE".
+
 namespace WAPhoneTheme
 {
+	enum Mode
+	{
+		ModeSystem = 0,
+		ModeLight = 1,
+		ModeDark = 2
+	};
+
 	bool IsDark();
-	void SetDark(bool dark);
+	bool SystemIsDark();
+
+	// Decide o tema a partir da preferencia salva e do Windows.
+	// Usado em CThemeDialog::ApplyTheme no lugar da leitura direta do registro.
+	BOOL ResolveDark(BOOL systemDark);
+	void Refresh();
 
 	COLORREF Window();
 	COLORREF Surface();
@@ -13,6 +28,7 @@ namespace WAPhoneTheme
 	COLORREF Text();
 	COLORREF MutedText();
 	COLORREF Accent();
+	COLORREF AccentHover();
 	COLORREF AccentText();
 	COLORREF DisabledSurface();
 	COLORREF DisabledText();
@@ -20,11 +36,31 @@ namespace WAPhoneTheme
 	COLORREF Danger();
 
 	HBRUSH WindowBrush();
+	HBRUSH SurfaceBrush();
 
-	// Aplica as cores do tema em WM_CTLCOLOR (fundo de dialogos e textos estaticos).
+	// Fundo de dialogos, textos estaticos e campos (WM_CTLCOLOR).
 	HBRUSH CtlColor(CDC* pDC, UINT nCtlColor, HBRUSH defaultBrush);
 
-	// Desenha o fundo de uma tecla do discador (CButtonDialer) e define a cor
-	// do texto no DC.
-	void DrawDialerKey(CDC* pDC, const CRect& rect, bool pressed, bool hot, int dpi);
+	// Tecla do discador (CButtonDialer): numero centralizado, letras abaixo.
+	void DrawDialerKey(LPDRAWITEMSTRUCT lpDIS, const CString& text, const CString& letters, bool forceNumeric, bool hot, int dpi);
+
+	// Botao Ligar/Desligar (CButtonEx): pilula verde ou vermelha com icone.
+	void DrawActionButton(CWnd* button, LPDRAWITEMSTRUCT lpDIS, bool hot);
+
+	// Botoes DND/AA/CONF/REC (CButtonBottom): chip arredondado.
+	void DrawChipButton(CWnd* button, LPDRAWITEMSTRUCT lpDIS, bool checked, bool hot, bool pushed);
+
+	// Controle de volume (CLevelsSliderCtrl). Retorna true se desenhou.
+	bool DrawSlider(CSliderCtrl* slider, NMCUSTOMDRAW* nmcd, LRESULT* result, bool active);
+
+	// Barra de status da janela principal.
+	void DrawStatusBackground(CDC* pDC, const CRect& rect);
+	COLORREF StatusText();
+
+	// Desenho proprio para a barra de abas e botoes de icone.
+	void AttachTabControl(HWND tab);
+	void AttachIconButton(HWND button, WCHAR glyph);
+
+	// Ajusta controles nativos (listas, cabecalhos, combobox) ao tema atual.
+	void ApplyToChildren(HWND parent);
 }

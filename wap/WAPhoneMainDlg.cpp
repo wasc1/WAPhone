@@ -26,12 +26,30 @@ namespace
 void MainDlg::WAPhoneBeforeCreate()
 {
 	CMFCButton::EnableWindowsTheming(FALSE);
-	WAPhoneTheme::SetDark(WAPhoneSettings::DarkTheme());
+	WAPhoneTheme::Refresh();
 }
 
-// Logo apos MainDlg::InitUI() em OnCreate.
+// Logo apos MainDlg::InitUI() em OnInitDialog.
 void MainDlg::WAPhoneAfterInitUI()
 {
+	WAPhoneTheme::AttachTabControl(m_mainTab.GetSafeHwnd());
+	WAPhoneTheme::AttachIconButton(m_ButtonMenu.GetSafeHwnd(), 0xE700);
+	if (pageDialer) {
+		struct { UINT id; WCHAR glyph; } buttons[] = {
+			{ IDC_VIDEO_CALL, 0xE714 },
+			{ IDC_MESSAGE, 0xE8BD },
+			{ IDC_HOLD, 0xE769 },
+			{ IDC_TRANSFER, 0xE72A },
+			{ IDC_BUTTON_MUTE_OUTPUT, 0 },
+			{ IDC_BUTTON_MUTE_INPUT, 0 },
+		};
+		for (int i = 0; i < _countof(buttons); i++) {
+			CWnd* button = pageDialer->GetDlgItem(buttons[i].id);
+			if (button) {
+				WAPhoneTheme::AttachIconButton(button->GetSafeHwnd(), buttons[i].glyph);
+			}
+		}
+	}
 	WAPhoneApplyTheme();
 	WAPhoneApplyLayout(false);
 }
@@ -57,38 +75,22 @@ void MainDlg::WAPhoneAdjustInitialSize(int& width, int& height, int compactWidth
 // Itens extras no menu principal (logo apos "Always on Top").
 void MainDlg::WAPhoneAppendMenuItems(CMenu* menu)
 {
-	menu->AppendMenu(MF_STRING | (WAPhoneSettings::DarkTheme() ? MF_CHECKED : 0), ID_WAPHONE_TOGGLE_THEME, Translate(_T("Dark Theme")));
+	int mode = WAPhoneSettings::ThemeMode();
+	CMenu theme;
+	theme.CreatePopupMenu();
+	theme.AppendMenu(MF_STRING, ID_WAPHONE_THEME_SYSTEM, Translate(_T("Follow Windows")));
+	theme.AppendMenu(MF_STRING, ID_WAPHONE_THEME_LIGHT, Translate(_T("Light")));
+	theme.AppendMenu(MF_STRING, ID_WAPHONE_THEME_DARK, Translate(_T("Dark")));
+	theme.CheckMenuRadioItem(ID_WAPHONE_THEME_SYSTEM, ID_WAPHONE_THEME_DARK, ID_WAPHONE_THEME_SYSTEM + mode, MF_BYCOMMAND);
+	menu->AppendMenu(MF_POPUP, (UINT_PTR)theme.Detach(), Translate(_T("Theme")));
 	menu->AppendMenu(MF_STRING | (WAPhoneSettings::CompactMode() ? MF_CHECKED : 0), ID_WAPHONE_TOGGLE_COMPACT, Translate(_T("Compact Mode")));
 }
 
+// Chamado por MainDlg::ApplyTheme (abertura, troca no menu e troca de tema do Windows).
 void MainDlg::WAPhoneApplyTheme()
 {
-	WAPhoneTheme::SetDark(WAPhoneSettings::DarkTheme());
-
-	if (pageCalls) {
-		CListCtrl* calls = (CListCtrl*)pageCalls->GetDlgItem(IDC_CALLS);
-		if (calls) {
-			calls->SetBkColor(WAPhoneTheme::Surface());
-			calls->SetTextBkColor(WAPhoneTheme::Surface());
-			calls->SetTextColor(WAPhoneTheme::Text());
-			calls->Invalidate();
-		}
-		pageCalls->Invalidate(TRUE);
-	}
-	if (pageContacts) {
-		CListCtrl* contacts = (CListCtrl*)pageContacts->GetDlgItem(IDC_CONTACTS);
-		if (contacts) {
-			contacts->SetBkColor(WAPhoneTheme::Surface());
-			contacts->SetTextBkColor(WAPhoneTheme::Surface());
-			contacts->SetTextColor(WAPhoneTheme::Text());
-			contacts->Invalidate();
-		}
-		pageContacts->Invalidate(TRUE);
-	}
-	if (pageDialer) {
-		pageDialer->Invalidate(TRUE);
-	}
-	Invalidate(TRUE);
+	m_bar.SetTheme(WAPhoneTheme::IsDark());
+	WAPhoneTheme::ApplyToChildren(m_hWnd);
 }
 
 void MainDlg::WAPhoneApplyLayout(bool save)
@@ -117,10 +119,10 @@ void MainDlg::WAPhoneApplyLayout(bool save)
 	}
 }
 
-void MainDlg::OnWAPhoneToggleTheme()
+void MainDlg::OnWAPhoneThemeMode(UINT id)
 {
-	WAPhoneSettings::SetDarkTheme(!WAPhoneSettings::DarkTheme());
-	WAPhoneApplyTheme();
+	WAPhoneSettings::SetThemeMode(id - ID_WAPHONE_THEME_SYSTEM);
+	ApplyTheme();
 }
 
 void MainDlg::OnWAPhoneToggleCompactMode()

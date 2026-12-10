@@ -9,7 +9,7 @@ namespace
 	const TCHAR* kLegacySection = _T("Settings");
 
 	bool g_loaded = false;
-	bool g_darkTheme = false;
+	int g_themeMode = 0;
 	bool g_compactMode = false;
 
 	bool ReadBool(LPCTSTR key)
@@ -18,9 +18,11 @@ namespace
 		return GetPrivateProfileInt(kSection, key, legacy, accountSettings.iniFile) != 0;
 	}
 
-	void WriteBool(LPCTSTR key, bool value)
+	void WriteInt(LPCTSTR key, int value)
 	{
-		WritePrivateProfileString(kSection, key, value ? _T("1") : _T("0"), accountSettings.iniFile);
+		CString str;
+		str.Format(_T("%d"), value);
+		WritePrivateProfileString(kSection, key, str, accountSettings.iniFile);
 	}
 
 	void EnsureLoaded()
@@ -28,7 +30,12 @@ namespace
 		if (g_loaded) {
 			return;
 		}
-		g_darkTheme = ReadBool(_T("uiDarkTheme"));
+		// uiDarkTheme=1 (versao 1.0.0) vira "escuro"; sem preferencia, segue o Windows.
+		int legacyMode = ReadBool(_T("uiDarkTheme")) ? 2 : 0;
+		g_themeMode = GetPrivateProfileInt(kSection, _T("uiThemeMode"), legacyMode, accountSettings.iniFile);
+		if (g_themeMode < 0 || g_themeMode > 2) {
+			g_themeMode = 0;
+		}
 		g_compactMode = ReadBool(_T("uiCompactMode"));
 		g_loaded = true;
 	}
@@ -36,17 +43,17 @@ namespace
 
 namespace WAPhoneSettings
 {
-	bool DarkTheme()
+	int ThemeMode()
 	{
 		EnsureLoaded();
-		return g_darkTheme;
+		return g_themeMode;
 	}
 
-	void SetDarkTheme(bool value)
+	void SetThemeMode(int value)
 	{
 		EnsureLoaded();
-		g_darkTheme = value;
-		WriteBool(_T("uiDarkTheme"), value);
+		g_themeMode = value;
+		WriteInt(_T("uiThemeMode"), value);
 	}
 
 	bool CompactMode()
@@ -59,6 +66,6 @@ namespace WAPhoneSettings
 	{
 		EnsureLoaded();
 		g_compactMode = value;
-		WriteBool(_T("uiCompactMode"), value);
+		WriteInt(_T("uiCompactMode"), value ? 1 : 0);
 	}
 }
