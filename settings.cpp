@@ -684,16 +684,6 @@ void AccountSettings::Init()
     mainH = _wtoi(str);
 
     ptr = str.GetBuffer(255);
-    GetPrivateProfileString(section, _T("uiDarkTheme"), _T("0"), ptr, 256, iniFile);
-    str.ReleaseBuffer();
-    uiDarkTheme = _wtoi(str);
-
-    ptr = str.GetBuffer(255);
-    GetPrivateProfileString(section, _T("uiCompactMode"), _T("0"), ptr, 256, iniFile);
-    str.ReleaseBuffer();
-    uiCompactMode = _wtoi(str);
-
-    ptr = str.GetBuffer(255);
     GetPrivateProfileString(section, _T("messagesX"), NULL, ptr, 256, iniFile);
     str.ReleaseBuffer();
     messagesX = _wtoi(str);
@@ -1203,8 +1193,6 @@ void AccountSettings::SettingsSave()
 
     str.Format(_T("%d"), mainH);
     WritePrivateProfileString(section, _T("mainH"), str, iniFile);
-    WritePrivateProfileString(section, _T("uiDarkTheme"), uiDarkTheme ? _T("1") : _T("0"), iniFile);
-    WritePrivateProfileString(section, _T("uiCompactMode"), uiCompactMode ? _T("1") : _T("0"), iniFile);
 
     str.Format(_T("%d"), messagesX);
     WritePrivateProfileString(section, _T("messagesX"), str, iniFile);

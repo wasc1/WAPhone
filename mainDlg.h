@@ -100,10 +100,6 @@ public:
 	CList<int> confernceCalls;
 	
 	void InitUI();
-	void ApplyWAPhoneTheme();
-	void ApplyWAPhoneLayout(bool save = false);
-	void ToggleWAPhoneTheme();
-	void ToggleWAPhoneCompactMode();
 	void ShowTrayIcon();
 	void OnCreated();
 	void PJCreate();
@@ -250,8 +246,6 @@ public:
 	afx_msg void OnMenuSettings();
 	afx_msg void OnMenuShortcuts();
 	afx_msg void OnMenuAlwaysOnTop();
-	afx_msg void OnMenuToggleTheme();
-	afx_msg void OnMenuToggleCompactMode();
 	afx_msg void OnMenuLog();
 	afx_msg void OnMenuExit();
 	afx_msg void OnTimer (UINT_PTR TimerVal);
@@ -269,6 +263,8 @@ public:
 	afx_msg void createPreviewWin();
 #endif
 	afx_msg	void OnUpdatePane(CCmdUI* pCmdUI);
+#include "wap/WAPhoneMainDlg.h" // WAPHONE
+	WAPHONE_CMAINDLG_MEMBERS
 };
 
 extern CmainDlg *mainDlg;

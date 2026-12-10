@@ -20,7 +20,7 @@
 #include "ButtonDialer.h"
 #include "Strsafe.h"
 #include "const.h"
-#include "WAPhoneTheme.h"
+#include "wap/WAPhoneTheme.h" // WAPHONE
 
 /////////////////////////////////////////////////////////////////////////////
 // CButtonDialer

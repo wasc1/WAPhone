@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  WAPhone: arquivos proprios do WAPhone, importados por WAPhone.vcxproj
+  (uma unica linha <Import> no projeto do MicroSIP).
+
+  Qualquer .cpp/.h criado dentro de wap\ entra no build automaticamente;
+  nao e preciso editar WAPhone.vcxproj para adicionar codigo do WAPhone.
+-->
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <ClCompile Include="$(MSBuildThisFileDirectory)*.cpp" />
+    <ClInclude Include="$(MSBuildThisFileDirectory)*.h" />
+    <None Include="$(MSBuildThisFileDirectory)langpack_pt-BR.txt" />
+  </ItemGroup>
+
+  <!-- Copia o pacote de idioma pt-BR para a pasta de saida (ao lado do .exe). -->
+  <Target Name="WAPhoneCopyLangPack" AfterTargets="Build">
+    <Copy SourceFiles="$(MSBuildThisFileDirectory)langpack_pt-BR.txt" DestinationFolder="$(OutDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>

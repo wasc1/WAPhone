@@ -1,5 +1,5 @@
 #include "stdafx.h"
-#include "WAPhoneTheme.h"
+#include "wap/WAPhoneTheme.h"
 
 namespace
 {
@@ -96,5 +96,15 @@ namespace WAPhoneTheme
 			g_windowBrushColor = color;
 		}
 		return (HBRUSH)g_windowBrush.GetSafeHandle();
+	}
+
+	HBRUSH CtlColor(CDC* pDC, UINT nCtlColor, HBRUSH defaultBrush)
+	{
+		if (nCtlColor == CTLCOLOR_DLG || nCtlColor == CTLCOLOR_STATIC) {
+			pDC->SetBkColor(Window());
+			pDC->SetTextColor(Text());
+			return WindowBrush();
+		}
+		return defaultBrush;
 	}
 }

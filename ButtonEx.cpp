@@ -18,7 +18,7 @@
 
 #include "StdAfx.h"   
 #include "ButtonEx.h"   
-#include "WAPhoneTheme.h"
+#include "wap/WAPhoneTheme.h" // WAPHONE
 
 // CButtonEx   
 IMPLEMENT_DYNAMIC(CButtonEx, CMFCButton)

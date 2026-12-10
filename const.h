@@ -21,5 +21,7 @@
 #define _GLOBAL_VERSION_COMMA 3,22,3,5
 #define _GLOBAL_KEY "*********"
 #define _GLOBAL_VIDEO
-#define _GLOBAL_NAME "WAPhone"
-#define _GLOBAL_COMPANY "WAP"
+#define _GLOBAL_NAME "MicroSIP"
+#define _GLOBAL_COMPANY "www.microsip.org"
+
+#include "wap/WAPhoneBranding.h" // WAPHONE: nome/empresa/versao do WAPhone

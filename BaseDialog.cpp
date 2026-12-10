@@ -21,7 +21,7 @@
 #include "resource.h"
 #include "global.h"
 #include "settings.h"
-#include "WAPhoneTheme.h"
+#include "wap/WAPhoneTheme.h" // WAPHONE
 
 CBaseDialog::CBaseDialog(UINT nIDTemplate, CWnd* pParent /*=NULL*/)
 	: CDialog(nIDTemplate, pParent),
@@ -35,7 +35,7 @@ BEGIN_MESSAGE_MAP(CBaseDialog, CDialog)
 	//{{AFX_MSG_MAP(CBaseDialog)
 	ON_WM_GETMINMAXINFO()
 	ON_WM_SIZE()
-	ON_WM_CTLCOLOR()
+	ON_WM_CTLCOLOR() // WAPHONE
 	//}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
@@ -46,10 +46,8 @@ void CBaseDialog::WinHelp(DWORD dwData, UINT nCmd)
 
 void CBaseDialog::OpenHelp()
 {
-	CString url = _T(_GLOBAL_MENU_HELP);
-	if (!url.IsEmpty()) {
-		MSIP::OpenURL(url);
-	}
+	if (CString(_T(_GLOBAL_MENU_HELP)).IsEmpty()) return; // WAPHONE: sem ajuda online configurada
+	MSIP::OpenURL(_T(_GLOBAL_MENU_HELP));
 }
 
 BOOL CBaseDialog::PreTranslateMessage(MSG* pMsg)
@@ -265,11 +263,6 @@ void CBaseDialog::OnSize(UINT nType, int cx, int cy)
 
 HBRUSH CBaseDialog::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
-	HBRUSH br = CDialog::OnCtlColor(pDC, pWnd, nCtlColor);
-	if (nCtlColor == CTLCOLOR_DLG || nCtlColor == CTLCOLOR_STATIC) {
-		pDC->SetBkColor(WAPhoneTheme::Window());
-		pDC->SetTextColor(WAPhoneTheme::Text());
-		br = WAPhoneTheme::WindowBrush();
-	}
-	return br;
+	// WAPHONE: tema aplicado a todos os dialogos derivados de CBaseDialog
+	return WAPhoneTheme::CtlColor(pDC, nCtlColor, CDialog::OnCtlColor(pDC, pWnd, nCtlColor));
 }

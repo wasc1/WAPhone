@@ -20,4 +20,7 @@ namespace WAPhoneTheme
 	COLORREF Danger();
 
 	HBRUSH WindowBrush();
+
+	// Aplica as cores do tema em WM_CTLCOLOR (fundo de dialogos e textos estaticos).
+	HBRUSH CtlColor(CDC* pDC, UINT nCtlColor, HBRUSH defaultBrush);
 }

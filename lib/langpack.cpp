@@ -164,7 +164,7 @@ int LoadLangPack(const TCHAR *szLangPack)
 		fileCp = CP_UTF8;
 		memmove(line, line + 3, lineLen - 2);
 	}
-	else if (_tcsstr(szLangPack, _T("pt-BR"))) {
+	else if (_tcsstr(szLangPack, _T("pt-BR"))) { // WAPHONE: pacote pt-BR em UTF-8 sem BOM
 		fileCp = CP_UTF8;
 	}
 	TrimString(line);
@@ -365,7 +365,7 @@ void LoadLangPackModule(void)
 	GetModuleFileName(GetModuleHandle(NULL),szSearch,MAX_PATH);
 	str2 = _tcsrchr(szSearch, '\\');
 	if (str2) *str2 = 0; else str2 = szSearch;
-	_tcscpy(str2 + 1, _T("langpack_pt-BR.txt"));
+	_tcscpy(str2 + 1, _T("langpack_pt-BR.txt")); // WAPHONE: pt-BR como idioma padrao
 	_tcscpy(szLangPack, szSearch);
 	if (LoadLangPack(szLangPack) == 0) {
 		return;

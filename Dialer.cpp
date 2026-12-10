@@ -26,7 +26,7 @@
 #include "langpack.h"
 #include "Hid.h"
 #include "ButtonSafe.h"
-#include "WAPhoneTheme.h"
+#include "wap/WAPhoneTheme.h" // WAPHONE
 
 static CString digitsDTMFDelayed;
 
@@ -1008,11 +1008,6 @@ BOOL Dialer::PreTranslateMessage(MSG* pMsg)
 HBRUSH Dialer::OnCtlColor(CDC* pDC, CWnd *pWnd, UINT nCtlColor)
 {
 	HBRUSH br = CBaseDialog::OnCtlColor(pDC, pWnd, nCtlColor);
-	if (nCtlColor == CTLCOLOR_DLG || nCtlColor == CTLCOLOR_STATIC) {
-		pDC->SetBkColor(WAPhoneTheme::Window());
-		pDC->SetTextColor(WAPhoneTheme::Text());
-		br = WAPhoneTheme::WindowBrush();
-	}
 	if (pWnd == &m_ButtonMinusInput
 		|| pWnd == &m_ButtonMinusOutput
 		|| pWnd == &m_ButtonPlusInput

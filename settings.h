@@ -113,8 +113,6 @@ struct AccountSettings {
 	int mainW;
 	int mainH;
 	bool noResize;
-	bool uiDarkTheme;
-	bool uiCompactMode;
 
 	int messagesX;
 	int messagesY;
