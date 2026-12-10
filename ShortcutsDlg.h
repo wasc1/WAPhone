@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,19 +18,24 @@
 
 #pragma once
 
+#include "ThemeDialog.h"
 #include "resource.h"
 #include "global.h"
 
 class ShortcutsDlg :
-	public CDialog
+	public CThemeDialog
 {
 public:
 	ShortcutsDlg(CWnd* pParent = NULL);	// standard constructor
 	~ShortcutsDlg();
 	enum { IDD = IDD_SHORTCUTS };
+	
+private:
+	ShortcutsDlg *matrix;
 
 protected:
 	virtual BOOL OnInitDialog();
+    LRESULT OnInitialied(WPARAM wParam, LPARAM lParam);
 	afx_msg void OnDestroy();
 	virtual void PostNcDestroy();
 	DECLARE_MESSAGE_MAP()
@@ -39,7 +44,9 @@ public:
 	afx_msg void OnClose();
 	afx_msg void OnBnClickedCancel();
 	afx_msg void OnBnClickedOk();
-	afx_msg void OnBnClickedToggle();
+	afx_msg void OnBnClickedToggle(UINT nID);
+
+	afx_msg void OnNMClickSyslinkType(NMHDR* pNMHDR, LRESULT* pResult);
 	afx_msg void OnNMClickSyslinkToggle(NMHDR *pNMHDR, LRESULT *pResult);
 	afx_msg void OnNMClickSyslinkBLF(NMHDR *pNMHDR, LRESULT *pResult);
 	void UpdateToggle(bool check, int i);

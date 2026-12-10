@@ -19,6 +19,24 @@
     <Filter Include="Source Files\lib">
       <UniqueIdentifier>{9c80c6e2-1658-49b6-880c-ee9412b6021b}</UniqueIdentifier>
     </Filter>
+    <Filter Include="Header Files\Data">
+      <UniqueIdentifier>{5790a0a1-fd7c-40c6-8af1-cc71ef7ab8d3}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Domain">
+      <UniqueIdentifier>{4e9be87f-0dbb-4ec8-a7cd-38053ccf0530}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Utils">
+      <UniqueIdentifier>{009cb210-05f2-4642-9c3d-5f6bd3057184}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Service">
+      <UniqueIdentifier>{bbe0bd6e-6b56-463f-b683-42d82348b943}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Service">
+      <UniqueIdentifier>{55b86ecd-3f0c-406d-ab8e-48eda8c9fa9e}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Data">
+      <UniqueIdentifier>{da1be53d-d09e-41f8-8a49-8c450d8273c4}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="AccountDlg.cpp">
@@ -60,7 +78,7 @@
     <ClCompile Include="jumplist.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="mainDlg.cpp">
+    <ClCompile Include="MainDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="MessagesDlg.cpp">
@@ -69,7 +87,7 @@
     <ClCompile Include="microsip.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Preview.cpp">
+    <ClCompile Include="PreviewDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="RinginDlg.cpp">
@@ -87,7 +105,7 @@
     <ClCompile Include="stdafx.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Transfer.cpp">
+    <ClCompile Include="TransferDlg.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="IconButton.cpp">
@@ -103,9 +121,6 @@
       <Filter>Source Files\lib</Filter>
     </ClCompile>
     <ClCompile Include="lib\CSVFile.cpp">
-      <Filter>Source Files\lib</Filter>
-    </ClCompile>
-    <ClCompile Include="lib\VisualStylesXP.cpp">
       <Filter>Source Files\lib</Filter>
     </ClCompile>
     <ClCompile Include="lib\jsoncpp\json_reader.cpp">
@@ -159,6 +174,33 @@
     <ClCompile Include="ButtonSafe.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="ThemeDialog.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ExportDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="ImportDlg.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="data\CallsRepository.cpp">
+      <Filter>Source Files\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="service\CallsService.cpp">
+      <Filter>Source Files\Service</Filter>
+    </ClCompile>
+    <ClCompile Include="data\Database.cpp">
+      <Filter>Source Files\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="Service\ContactsService.cpp">
+      <Filter>Source Files\Service</Filter>
+    </ClCompile>
+    <ClCompile Include="Data\ContactsRepository.cpp">
+      <Filter>Source Files\Data</Filter>
+    </ClCompile>
+    <ClCompile Include="ExceptionHelper.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AccountDlg.h">
@@ -206,7 +248,7 @@
     <ClInclude Include="jumplist.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="mainDlg.h">
+    <ClInclude Include="MainDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="MessagesDlg.h">
@@ -218,7 +260,7 @@
     <ClInclude Include="MMNotificationClient.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Preview.h">
+    <ClInclude Include="PreviewDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Resource.h">
@@ -242,7 +284,7 @@
     <ClInclude Include="targetver.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Transfer.h">
+    <ClInclude Include="TransferDlg.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="IconButton.h">
@@ -258,9 +300,6 @@
       <Filter>Header Files\lib</Filter>
     </ClInclude>
     <ClInclude Include="lib\CSVFile.h">
-      <Filter>Header Files\lib</Filter>
-    </ClInclude>
-    <ClInclude Include="lib\VisualStylesXP.h">
       <Filter>Header Files\lib</Filter>
     </ClInclude>
     <ClInclude Include="lib\jsoncpp\json\json.h">
@@ -316,6 +355,45 @@
     </ClInclude>
     <ClInclude Include="ButtonSafe.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ThemeDialog.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ExportDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="ImportDlg.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="domain\Call.h">
+      <Filter>Header Files\Domain</Filter>
+    </ClInclude>
+    <ClInclude Include="data\CallsRepository.h">
+      <Filter>Header Files\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="service\CallsService.h">
+      <Filter>Header Files\Service</Filter>
+    </ClInclude>
+    <ClInclude Include="data\Database.h">
+      <Filter>Header Files\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="utils\StringConverter.h">
+      <Filter>Header Files\Utils</Filter>
+    </ClInclude>
+    <ClInclude Include="Domain\Contact.h">
+      <Filter>Header Files\Domain</Filter>
+    </ClInclude>
+    <ClInclude Include="Domain\Shortcut.h">
+      <Filter>Header Files\Domain</Filter>
+    </ClInclude>
+    <ClInclude Include="Service\ContactsService.h">
+      <Filter>Header Files\Service</Filter>
+    </ClInclude>
+    <ClInclude Include="Data\ContactsRepository.h">
+      <Filter>Header Files\Data</Filter>
+    </ClInclude>
+    <ClInclude Include="Domain\Statistics.h">
+      <Filter>Header Files\Domain</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

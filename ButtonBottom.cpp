@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,7 +16,7 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "StdAfx.h"   
+#include "stdafx.h"
 #include "ButtonBottom.h"   
 
  // CButtonBottom   
@@ -24,9 +24,11 @@ IMPLEMENT_DYNAMIC(CButtonBottom, CMFCButton)
 CButtonBottom::CButtonBottom()
 {
 	m_nFlatStyle = CMFCButton::BUTTONSTYLE_NOBORDERS;
-	m_bTransparent = false;
-	m_bDrawFocus = FALSE;
+	m_bTransparent = FALSE;
+	//m_bDrawFocus = FALSE;
 	m_bHighlightChecked = FALSE;
+
+    m_bEnableActiveAccessibility = FALSE;
 
 	m_clrButton = RGB(255, 255, 255);
 	m_clrButtonHover = RGB(224, 238, 249);
@@ -47,6 +49,7 @@ END_MESSAGE_MAP()
 
 void CButtonBottom::OnKillFocus(CWnd* pNewWnd)
 {
+    // override CMFCButton::OnKillFocus with modified code
 	CButton::OnKillFocus(pNewWnd);
 
 	if (m_bCaptured)

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,9 +18,12 @@
 
 #pragma once
 
+#include "ThemeDialog.h"
 #include "resource.h"
 #include "const.h"
 #include "Contacts.h"
+
+#include <afxwin.h>
 
 enum msip_action {
 	MSIP_ACTION_TRANSFER,
@@ -29,12 +32,16 @@ enum msip_action {
 	MSIP_ACTION_FORWARD,
 };
 
-class Transfer :
-	public CDialog
+class TransferDlg :
+	public CThemeDialog
 {
+private:
+    void SetDropDownWidth(CComboBox& combo);
+
+    CComboBox m_combobox;
 public:
-	Transfer(CWnd* pParent = NULL);	// standard constructor
-	~Transfer();
+	TransferDlg(CWnd* pParent = NULL);	// standard constructor
+	~TransferDlg();
 	enum { IDD = IDD_TRANSFER };
 	msip_action action;
 	pjsua_call_id callId;
@@ -48,6 +55,7 @@ protected:
 	afx_msg void OnDestroy();
 	virtual BOOL OnInitDialog();
 	virtual void PostNcDestroy();
+    virtual void DoDataExchange(CDataExchange* pDX);
 	DECLARE_MESSAGE_MAP()
 public:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);

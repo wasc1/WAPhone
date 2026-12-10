@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,40 +24,43 @@
 #include <pjsua-lib/pjsua_internal.h>
 #include "BaseDialog.h"
 
-class RinginDlg: public CBaseDialog
+class RinginDlg : public CBaseDialog
 {
 public:
-	RinginDlg(CWnd* pParent = NULL);	// standard constructor
-	~RinginDlg();
-	enum { IDD = IDD_RINGIN };
-	void TabFocusSet() override {};
-	bool GotoTab(int i, CTabCtrl* tab) { return false; };
-	void ProcessCommand(CString str) override {};
-	pjsua_call_id call_id;
-	bool answered;
-	CFont m_font;
-	HICON m_hIconTransfer;
-	bool remoteHasVideo;
-	CFont m_font_ignore;
-	void CallAccept(BOOL hasVideo = FALSE);
-	void SetCallId(pjsua_call_id new_call_id);
-	void OnAnswer();
+    RinginDlg(CWnd* pParent = NULL, bool bVideo = false);	// standard constructor
+    ~RinginDlg();
+    enum { IDD = IDD_RINGIN };
+    void TabFocusSet() override {};
+    bool GotoTab(int i) { return false; };
+    void ProcessCommand(CString str) override {};
+    void CallAccept(BOOL hasVideo);
+    void CallAcceptDefault();
+    pjsua_call_id GetCallId();
+    void SetCallId(pjsua_call_id nCallId);
+    void OnAnswer();
 private:
-	void Close(BOOL accept = FALSE);
+    bool m_bVideo;
+    bool m_bAnswered = false;
+    pjsua_call_id m_nCallId = PJSUA_INVALID_ID;
+    CFont m_font;
+    HICON m_hIconTransfer;
+    CFont m_font_ignore;
+
+    void Close(BOOL accept = FALSE);
 protected:
-	virtual void DoDataExchange(CDataExchange* pDX);	// DDX/DDV support
-	virtual BOOL OnInitDialog();
-	DECLARE_MESSAGE_MAP()
+    virtual void DoDataExchange(CDataExchange* pDX);	// DDX/DDV support
+    virtual BOOL OnInitDialog();
+    DECLARE_MESSAGE_MAP()
 public:
-	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
-	afx_msg void OnClose();
-	afx_msg void OnTimer (UINT_PTR TimerVal);
-	afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
-	afx_msg void OnBnClickedOk();
-	afx_msg void OnBnClickedCancel();
-	afx_msg void OnBnClickedAudio();
-	afx_msg void OnBnClickedVideo();
-	afx_msg void OnBnClickedDecline();
-	afx_msg void OnMove(int x, int y);
-	afx_msg void OnBnClickedTransfer();
+    afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
+    afx_msg void OnClose();
+    afx_msg void OnTimer(UINT_PTR TimerVal);
+    afx_msg void OnShowWindow(BOOL bShow, UINT nStatus);
+    afx_msg void OnBnClickedOk();
+    afx_msg void OnBnClickedCancel();
+    afx_msg void OnBnClickedAudio();
+    afx_msg void OnBnClickedVideo();
+    afx_msg void OnBnClickedDecline();
+    afx_msg void OnMove(int x, int y);
+    afx_msg void OnBnClickedTransfer();
 };

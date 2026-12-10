@@ -115,7 +115,7 @@ to maintain a single distribution point for the source code.
 
 //////////////// Includes ////////////////////////////////////////////
 
-#include "StdAfx.h"
+#include "stdafx.h"
 #include "MessageBoxX.h"
 #ifndef __AFXPRIV_H__
 #pragma message("To avoid this message, please put afxpriv.h in your pre compiled header (normally stdafx.h)")

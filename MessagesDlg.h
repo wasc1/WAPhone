@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -46,36 +46,40 @@ class MessagesDlg :
 	CFont fontList;
 	CFont fontMessage;
 	PARAFORMAT2 para;
-	CClosableTabCtrl tabComponent;
 	CImageList imageList;
 public:
 	CButtonEx m_ButtonCall;
 	CButtonEx m_ButtonEnd;
+    CButton m_buttonConference;
+    CButton m_buttonTransfer;
+    CButton m_buttonHold;
+    CRichEditCtrl m_richEditList;
 	MessagesDlg(CWnd* pParent = NULL);	// standard constructor
 	~MessagesDlg();
 	enum { IDD = IDD_MESSAGES };
 	void TabFocusSet() override {};
-	bool GotoTab(int i, CTabCtrl* tab = NULL) override;
+	bool GotoTab(int i) override;
 	void ProcessCommand(CString str) override {};
 
-	MessagesContact* AddTab(CString number, BOOL activate = FALSE, pjsua_call_info *call_info = NULL, call_user_data *user_data = NULL, BOOL notShowWindow = FALSE, BOOL ifExists = FALSE, CString numberOriginal = _T(""), CString name = _T(""));
-	void OnChangeTab(pjsua_call_info *p_call_info = NULL, call_user_data *user_data = NULL);
+    void SetWindowTitle(const MessagesContact& messagesContact);
+	MessagesContact* AddTab(CString address, BOOL activate = FALSE, pjsua_call_info *call_info = NULL, call_user_data *user_data = NULL, BOOL notShowWindow = FALSE, BOOL ifExists = FALSE, CString numberOriginal = _T(""), CString name = _T(""));
+	void OnChangeTab(pjsua_call_info *p_call_info = NULL, call_user_data *user_data = NULL, bool init = true);
 	void OnEndCall(pjsua_call_info *call_info, call_user_data *user_data);
 	bool CallCheck();
 	pjsua_call_id CurrentCallId();
 	void Call(BOOL hasVideo = FALSE);
-	pjsua_call_id CallMake(CString number, bool hasVideo = false, pj_status_t *pStatus = NULL, call_user_data *user_data = NULL);
-	void CallStart(bool hasVideo = false, call_user_data *user_data = NULL);
+    pjsua_call_id PerformCall(CString number, bool hasVideo = false, pj_status_t* pStatus = nullptr, call_user_data* user_data = nullptr);
 	void AddMessage(MessagesContact* messagesContact, CString message, int type = MSIP_MESSAGE_TYPE_SYSTEM, BOOL blockForeground = FALSE, CTime* pTime = NULL);
 	MessagesContact* GetMessageContact(int i = -1);
 	MessagesContact* GetMessageContactInCall();
 	int GetCallDuration(pjsua_call_id *call_id = NULL);
 	int GetCallsCount(bool withIncoming = false, bool onlyActive = false);
+    int GetCount() { return m_messagesTab.GetItemCount(); };
 	BOOL SendInstantMessage(MessagesContact *messagesContact, CString message, CString number = _T(""));
 	void UpdateHoldButton(pjsua_call_info *call_info);	
 	void UpdateRecButton(call_user_data *user_data = NULL);
 	void UpdateTabIcon(MessagesContact *messagesContact, int tabIndex=-1, pjsua_call_info *call_info=NULL, call_user_data *user_data = NULL);
-	bool CallAction(int action, CString number, pjsua_call_id call_id = PJSUA_INVALID_ID);
+	bool CallAction(int action, CString number, pjsua_call_id forward_call_id = PJSUA_INVALID_ID);
 	void Merge(pjsua_call_id call_id);
 	void Separate(pjsua_call_id call_id);
 
@@ -88,8 +92,13 @@ public:
 
 	void UpdateCallButton(BOOL active = FALSE, pjsua_call_info *call_info = NULL, call_user_data *user_data = NULL);
 
+    void TabIconUpdate(pjsua_call_id call_id);
+
 private:
-	BOOL CloseTab(int i, BOOL safe = FALSE);
+    CClosableTabCtrl m_messagesTab;
+
+    BOOL CloseTab(int i, BOOL safe = FALSE);
+    MessagesContact* StartCall(bool hasVideo = false, call_user_data* user_data = NULL);
 
 	CMenu menuTransfer;
 	CMenu menuConference;

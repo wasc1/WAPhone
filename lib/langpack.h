@@ -15,7 +15,6 @@ struct LangPackEntry {
 };
 
 struct LangPackStruct {
-	TCHAR filename[MAX_PATH];
 	char  language[64];
 	char  lastModifiedUsing[64];
 	char  authors[256];
@@ -35,10 +34,10 @@ int TranslateDialog(HWND hwndDlg);
 void TranslateMenu(HMENU hmenu);
 
 char* LangPackTranslateString(const char *szEnglish, const int W);
-__inline LPTSTR Translate(LPTSTR source)
+__inline LPTSTR Translate(LPCTSTR source)
 {
 #ifdef _UNICODE
-	return ( LPTSTR )LangPackTranslateString( (char*)source, 1 );
+	return ( LPTSTR )LangPackTranslateString( (const char*)source, 1 );
 #else
 	return ( LPTSTR )LangPackTranslateString( source, 0 );
 #endif

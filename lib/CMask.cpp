@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "CMask.h"
 
 BOOL CMask::WildMatch(CString sWild, CString sString, CString sLimitChar)

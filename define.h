@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2025 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -63,11 +63,13 @@
 #define _GLOBAL_SETT_DENYINC_DEFAULT "button"
 #define _GLOBAL_SETT_AA_DEFAULT "button"
 
-#define _GLOBAL_BUSINESS_FEATURE "This feature is not available in the free version."
 #define _GLOBAL_MENU_WEBSITE "https://www.microsip.org/"
+#define _GLOBAL_MENU_DOWNLOADS "https://www.microsip.org/downloads"
+#define _GLOBAL_MENU_ISSUES "https://www.microsip.org/issues"
 #define _GLOBAL_MENU_HELP "https://www.microsip.org/help"
 #define _GLOBAL_HELP_WEBSITE "https://www.microsip.org/help"
-#define _GLOBAL_URL_CHECK_VERSION "https://www.microsip.org/check-version?ver="
+#define _GLOBAL_URL_CHECK_VERSION "https://www.microsip.org/check-version"
+#define _GLOBAL_TECH_DETAILS
 
 #define _GLOBAL_EC_DEFAULT "1"
 
@@ -79,6 +81,7 @@
 
 #define _GLOBAL_SHORTCUTS
 #define _GLOBAL_SHORTCUTS_QTY 8
+#define _GLOBAL_SHORTCUTS_ROWS 8
 
 #define MACRO_ENABLE_LOCAL_ACCOUNT (accountSettings.enableLocalAccount || !accountSettings.accountId)
 

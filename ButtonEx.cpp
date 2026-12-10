@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,42 +16,43 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "StdAfx.h"   
+#include "stdafx.h"
 #include "ButtonEx.h"   
 
-// CButtonEx   
+ // CButtonEx   
 IMPLEMENT_DYNAMIC(CButtonEx, CMFCButton)
-CButtonEx::CButtonEx()   
-{   
-	m_nFlatStyle = CMFCButton::BUTTONSTYLE_NOBORDERS;
-	m_bTransparent = false;
-}
-   
-CButtonEx::~CButtonEx()   
-{   
+CButtonEx::CButtonEx()
+{
+    m_nFlatStyle = CMFCButton::BUTTONSTYLE_NOBORDERS;
+    m_bTransparent = false;
 }
 
-BEGIN_MESSAGE_MAP(CButtonEx, CMFCButton)   
+CButtonEx::~CButtonEx()
+{
+}
+
+BEGIN_MESSAGE_MAP(CButtonEx, CMFCButton)
     //{{AFX_MSG_MAP(CButtonEx)
-	ON_WM_MOUSEMOVE()
+    ON_WM_MOUSEMOVE()
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 void CButtonEx::OnMouseMove(UINT nFlags, CPoint point)
 {
-	CButton::OnMouseMove(nFlags, point);
+    CButton::OnMouseMove(nFlags, point);
 }
 
 BOOL CButtonEx::EnableWindow(BOOL bEnable)
 {
-	if (bEnable) {
-		SetTextColor(m_TextColor);
-		SetFaceColor(m_FaceColor, true);
-	}
-	else {
-//		SetTextColor(RGB(123, 123, 123));
-		SetTextColor(RGB(0, 0, 0));
-		SetFaceColor(RGB(222, 222, 222), true);
-	}
-	return CMFCButton::EnableWindow(bEnable);
+    if (bEnable) {
+        SetTextColor(m_TextColor);
+        SetFaceColor(m_FaceColor, FALSE);
+        Invalidate();
+    }
+    else {
+        SetTextColor(RGB(0, 0, 0));
+        SetFaceColor(RGB(222, 222, 222), FALSE);
+        Invalidate();
+    }
+    return CMFCButton::EnableWindow(bEnable);
 }

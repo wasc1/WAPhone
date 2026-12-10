@@ -17,7 +17,7 @@
  */
 
 #pragma once
-#include "stdafx.h"
+
 #include <pjsua-lib/pjsua.h>
 #include <pjsua-lib/pjsua_internal.h>
 
@@ -25,47 +25,60 @@ struct SIPURI {
 	CString name;
 	CString user;
 	CString domain;
-	CString parameters;
-	CString commands;
+	CString suffix;
+    void operator=(const SIPURI& a)
+    {
+        name = a.name;
+        user = a.user;
+        domain = a.domain;
+        suffix = a.suffix;
+    };
 };
 
-CStringA msip_md5sum(CStringA& str);
-CStringA msip_md5sum(CString& str);
+CStringA msip_md5sum(const CStringA& str);
+CStringA msip_md5sum(const CString& str);
 void msip_audio_conf_set_volume(int val, bool mute);
 void msip_audio_input_set_volume(int val, bool mute = false);
-pj_status_t msip_verify_sip_url(CString& url);
+pj_status_t msip_verify_sip_url(const CString& url);
 int msip_get_duration(pj_time_val *time_val);
 
 namespace MSIP
 {
 void GetScreenRect(CRect *rect);
-CString GetErrorMessage(pj_status_t status);
-BOOL ShowErrorMessage(pj_status_t status);
-BOOL IsIP(CString host);
-CString RemovePort(CString domain);
-void ParseSIPURI(CString in, SIPURI* out);
-CString BuildSIPURI(const SIPURI* in);
+CString GetErrorMessage(pj_status_t status, CString& descr);
+BOOL ShowErrorMessage(CWnd* wnd, pj_status_t status);
+bool IsIP(const CString& host);
+CString RemovePort(const CString& domain);
+bool ParseSIPURI(const CString& text, SIPURI& uri);
+CString BuildSIPURI(const SIPURI& uri);
+CString AddrToNumber(const CString& addr);
 CString PjToStr(const pj_str_t* str, BOOL utf = FALSE);
 CString Utf8DecodeUni(const char* str);
-CStringA Utf8EncodeUni(CString& str);
-CStringA UnicodeToAnsi(CString str);
-CString AnsiToUnicode(CStringA str);
-CString AnsiToWideChar(char* str);
-CStringA StringToPjString(CString str);
-pj_str_t StrToPjStr(CString str);
-char *WideCharToPjStr(CString str);
-void OpenURL(CString url);
-void OpenFile(CString filename);
+CStringA Utf8EncodeUni(const CString& str);
+CStringA UnicodeToAnsi(const CString& str);
+CString AnsiToUnicode(const CStringA& str);
+CString AnsiToWideChar(const char* str);
+CStringA StringToPjString(const CString& str);
+pj_str_t StrToPjStr(const CString& str);
+char* WideCharToPjStr(const CString& str);
+void OpenURL(const CString& url, HWND hwnd = nullptr);
+void OpenFile(const CString& filename);
 CString GetDuration(int sec, bool zero = false);
-bool IsPSTNNnmber(CString number);
-bool IniSectionExists(CString section, CString iniFile);
+bool IsPSTNNnmber(const CString& number);
+int GetNormalizedNumberOffset(const CString& number);
+bool IniSectionExists(const CString& section, const CString& iniFile);
 CString Bin2String(CByteArray *ca);
-void String2Bin(CString str, CByteArray *res);
+void String2Bin(const CString& str, CByteArray *res);
 void CommandLineToShell(CString cmd, CString &command, CString &params);
-void RunCmd(CString cmdLine, CString addParams=_T(""), bool noWait = false);
+bool IsNat64(const sockaddr_in6* addr);
 void PortKnock();
-bool IsConnectedToNetwork(bool checkInternet = false);
+void RunCmdCOM(const CString& cmdLine, const CString& addParams=_T(""), bool noWait = false);
+bool IsConnectedToNetworkCOM(bool bCheckInternet = false);
+bool IsNetworkChanged();
 CString FormatDateTime(CTime* pTime, CTime* pTimeNow = NULL);
 void ExpandEnvironmentStrings(CString& str);
 CString GetSID();
+CString MakeFilenameFromString(const CString& str);
+int CheckRegistryValue(HKEY root, const CString& path);
+int IsCameraAccessAllowed();
 }

@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2011-2025 MicroSIP (http://www.microsip.org)
+/*
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it unbodr the terms of the GNU General Public License as published by
@@ -17,8 +18,9 @@
  */
 
 #pragma once
-#define _GLOBAL_VERSION "3.22.3"
-#define _GLOBAL_VERSION_COMMA 3,22,3,5
+#define _GLOBAL_VERSION "3.23.7"
+#define _GLOBAL_VERSION_COMMA 3,23,7,0
+#define _GLOBAL_TIMESTAMP 1795707591
 #define _GLOBAL_KEY "*********"
 #define _GLOBAL_VIDEO
 #define _GLOBAL_NAME "MicroSIP"

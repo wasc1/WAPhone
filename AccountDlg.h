@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,6 +18,7 @@
 
 #pragma once
 
+#include "ThemeDialog.h"
 #include "define.h"
 
 #include "resource.h"
@@ -25,7 +26,7 @@
 #include "settings.h"
 
 class AccountDlg :
-	public CDialog
+	public CThemeDialog
 {
 public:
 	//CFont m_font;

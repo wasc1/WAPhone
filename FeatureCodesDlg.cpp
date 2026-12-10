@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,15 +19,15 @@
 #include "stdafx.h"
 #include "microsip.h"
 #include "FeatureCodesDlg.h"
-#include "mainDlg.h"
+#include "MainDlg.h"
 #include "langpack.h"
 #include "settings.h"
 #include "Resource.h"
 
 FeatureCodesDlg::FeatureCodesDlg(CWnd* pParent /*=NULL*/)
-	: CDialog(FeatureCodesDlg::IDD, pParent)
+    : CThemeDialog(FeatureCodesDlg::IDD, pParent)
 {
-	Create (IDD, pParent);
+    Create(IDD, pParent);
 }
 
 FeatureCodesDlg::~FeatureCodesDlg()
@@ -36,70 +36,76 @@ FeatureCodesDlg::~FeatureCodesDlg()
 
 int FeatureCodesDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-	if (langPack.rtl) {
-		ModifyStyleEx(0,WS_EX_LAYOUTRTL);
-	}
-	POINT p;
-	if (GetCursorPos(&p)) {
-		SetWindowPos(NULL, p.x-250, p.y+10, 0, 0, SWP_NOZORDER| SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOZORDER);
-	}
-	return 0;
+    if (langPack.rtl) {
+        ModifyStyleEx(0, WS_EX_LAYOUTRTL);
+    }
+    POINT p;
+    if (GetCursorPos(&p)) {
+        SetWindowPos(NULL, p.x - 250, p.y + 10, 0, 0, SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOZORDER);
+    }
+    return 0;
 }
 
 BOOL FeatureCodesDlg::OnInitDialog()
 {
-	CDialog::OnInitDialog();
-	TranslateDialog(this->m_hWnd);
+    m_bAllowDark = true;
+    CThemeDialog::OnInitDialog();
+    TranslateDialog(this->m_hWnd);
 
-	GetDlgItem(IDC_FEATURE_CODES_CP)->SetWindowText(accountSettings.featureCodeCP);
-	((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_CP))->SetCheck(accountSettings.enableFeatureCodeCP);
-	GetDlgItem(IDC_FEATURE_CODES_BT)->SetWindowText(accountSettings.featureCodeBT);
-	((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_BT))->SetCheck(accountSettings.enableFeatureCodeBT);
-	GetDlgItem(IDC_FEATURE_CODES_AT)->SetWindowText(accountSettings.featureCodeAT);
-	((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_AT))->SetCheck(accountSettings.enableFeatureCodeAT);
-	return TRUE;
+    GetDlgItem(IDC_FEATURE_CODES_CP)->SetWindowText(accountSettings.featureCodeCP);
+    ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_CP))->SetCheck(accountSettings.enableFeatureCodeCP);
+    GetDlgItem(IDC_FEATURE_CODES_BT)->SetWindowText(accountSettings.featureCodeBT);
+    ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_BT))->SetCheck(accountSettings.enableFeatureCodeBT);
+    GetDlgItem(IDC_FEATURE_CODES_AT)->SetWindowText(accountSettings.featureCodeAT);
+    ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_AT))->SetCheck(accountSettings.enableFeatureCodeAT);
+    return TRUE;
 }
 
 void FeatureCodesDlg::OnDestroy()
 {
-	mainDlg->settingsDlg->featureCodesDlg = NULL;
-	CDialog::OnDestroy();
+    if (mainDlg->settingsDlg->featureCodesDlg == this) {
+        mainDlg->settingsDlg->featureCodesDlg = nullptr;
+    }
+    CThemeDialog::OnDestroy();
 }
 
 void FeatureCodesDlg::PostNcDestroy()
 {
-	CDialog::PostNcDestroy();
-	delete this;
+    if (mainDlg->settingsDlg->featureCodesDlg == this) {
+        mainDlg->settingsDlg->featureCodesDlg = nullptr;
+    }
+    CThemeDialog::PostNcDestroy();
+    delete this;
 }
 
-BEGIN_MESSAGE_MAP(FeatureCodesDlg, CDialog)
-	ON_WM_CREATE()
-	ON_WM_CLOSE()
-	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDOK, &FeatureCodesDlg::OnBnClickedOk)
-	ON_BN_CLICKED(IDCANCEL, &FeatureCodesDlg::OnBnClickedCancel)
+BEGIN_MESSAGE_MAP(FeatureCodesDlg, CThemeDialog)
+    ON_WM_CREATE()
+    ON_WM_CLOSE()
+    ON_WM_DESTROY()
+    ON_BN_CLICKED(IDOK, &FeatureCodesDlg::OnBnClickedOk)
+    ON_BN_CLICKED(IDCANCEL, &FeatureCodesDlg::OnBnClickedCancel)
 END_MESSAGE_MAP()
 
 
-void FeatureCodesDlg::OnClose() 
+void FeatureCodesDlg::OnClose()
 {
-	DestroyWindow();
+    DestroyWindow();
 }
 
 void FeatureCodesDlg::OnBnClickedOk()
 {
-	GetDlgItem(IDC_FEATURE_CODES_CP)->GetWindowText(accountSettings.featureCodeCP);
-	accountSettings.enableFeatureCodeCP = ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_CP))->GetCheck();
-	GetDlgItem(IDC_FEATURE_CODES_BT)->GetWindowText(accountSettings.featureCodeBT);
-	accountSettings.enableFeatureCodeBT = ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_BT))->GetCheck();
-	GetDlgItem(IDC_FEATURE_CODES_AT)->GetWindowText(accountSettings.featureCodeAT);
-	accountSettings.enableFeatureCodeAT = ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_AT))->GetCheck();
-	accountSettings.SettingsSave();
-	OnClose();
+    GetDlgItem(IDC_FEATURE_CODES_CP)->GetWindowText(accountSettings.featureCodeCP);
+    accountSettings.enableFeatureCodeCP = ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_CP))->GetCheck();
+    GetDlgItem(IDC_FEATURE_CODES_BT)->GetWindowText(accountSettings.featureCodeBT);
+    accountSettings.enableFeatureCodeBT = ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_BT))->GetCheck();
+    GetDlgItem(IDC_FEATURE_CODES_AT)->GetWindowText(accountSettings.featureCodeAT);
+    accountSettings.enableFeatureCodeAT = ((CButton*)GetDlgItem(IDC_FEATURE_CODES_ENABLE_AT))->GetCheck();
+    accountSettings.SettingsSave();
+    OnClose();
 }
 
 void FeatureCodesDlg::OnBnClickedCancel()
 {
-	OnClose();
+    OnClose();
 }
 

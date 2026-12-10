@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -20,7 +20,7 @@
 
 #include "CListCtrl_SortItemsEx.h"
 #include "Calls.h"
-#include "mainDlg.h"
+#include "MainDlg.h"
 
 BEGIN_MESSAGE_MAP(CListCtrl_SortItemsEx, CListCtrl)
 	ON_NOTIFY_REFLECT_EX(LVN_COLUMNCLICK, OnHeaderClick)	// Column Click
@@ -44,7 +44,7 @@ namespace {
 	int CALLBACK SortFunc(LPARAM lParam1, LPARAM lParam2, LPARAM lParamSort)
 	{
 		PARAMSORT& ps = *(PARAMSORT*)lParamSort;
-		if (ps.m_ColumnIndex == 2 && mainDlg && mainDlg->pageCalls) {
+        if ((ps.m_ColumnIndex == 2 || ps.m_ColumnIndex == 3) && mainDlg && mainDlg->pageCalls) {
 			CListCtrl *list = (CListCtrl*)mainDlg->pageCalls->GetDlgItem(IDC_CALLS);
 			if (list && ps.m_hWnd==list->m_hWnd) {
 				LVITEM item;
@@ -56,17 +56,32 @@ namespace {
 				item.iItem = lParam2;
 				ListView_GetItem(ps.m_hWnd,&item);
 				Call *pCall2 = (Call *)item.lParam;
-				if (ps.m_Ascending) {
-					if (pCall1->time > pCall2->time) return 1;
-					else if (pCall1->time < pCall2->time) return -1;
-					else return 0;
-				} else {
-					if (pCall1->time > pCall2->time) return -1;
-					else if (pCall1->time < pCall2->time) return 1;
-					else return 0;
-				}
-			}
-		}
+                if (ps.m_ColumnIndex == 2) {
+                    if (ps.m_Ascending) {
+                        if (pCall1->time > pCall2->time) return 1;
+                        else if (pCall1->time < pCall2->time) return -1;
+                        else return 0;
+                    }
+                    else {
+                        if (pCall1->time > pCall2->time) return -1;
+                        else if (pCall1->time < pCall2->time) return 1;
+                        else return 0;
+                    }
+                }
+                else {
+                    if (ps.m_Ascending) {
+                        if (pCall1->duration > pCall2->duration) return 1;
+                        else if (pCall1->duration < pCall2->duration) return -1;
+                        else return 0;
+                    }
+                    else {
+                        if (pCall1->duration > pCall2->duration) return -1;
+                        else if (pCall1->duration < pCall2->duration) return 1;
+                        else return 0;
+                    }
+                }
+            }
+        }
 		if (mainDlg && mainDlg->pageContacts) {
 			CListCtrl *list = (CListCtrl*)mainDlg->pageContacts->GetDlgItem(IDC_CONTACTS);
 			if (list && ps.m_hWnd==list->m_hWnd) {

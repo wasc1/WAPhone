@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,9 +18,10 @@
 
 #pragma once
 
+#include "ThemeDialog.h"
 #include <vector>
 
-class CBaseDialog : public CDialog
+class CBaseDialog : public CThemeDialog
 {
 	// Construction
 public:
@@ -34,7 +35,7 @@ public:
 	void OpenHelp();
 
 	virtual void TabFocusSet() = 0;
-	virtual bool GotoTab(int i, CTabCtrl* tab = NULL) = 0;
+	virtual bool GotoTab(int i) = 0;
 	virtual void ProcessCommand(CString str) = 0;
 	// Overrides
 	// ClassWizard generated virtual function overrides
@@ -66,6 +67,7 @@ private:
 	typedef std::vector<SMovingChild>   MovingChildren;
 
 	MovingChildren  m_MovingChildren;
-	CSize           m_szInitial;
-	CSize           m_szMinimum;
+
+    CSize           m_szInitial;
+    CSize           m_szMinimum;
 };

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -18,28 +18,33 @@
 
 #pragma once
 
-#include "const.h"
-
-#ifdef _GLOBAL_VIDEO
-
+#include "ThemeDialog.h"
 #include "resource.h"
-#include <pjsua-lib/pjsua.h>
-#include <pjsua-lib/pjsua_internal.h>
+#include "global.h"
 
-class Preview: public CWnd
+class ExportDlg :
+	public CThemeDialog
 {
 public:
-	Preview(CWnd* pParent = NULL);
-	~Preview();
-	void Start(int id);
-private:
-	pjmedia_vid_dev_index widx;
+	ExportDlg(CWnd* pParent = NULL);	// standard constructor
+	~ExportDlg();
+	enum { IDD = IDD_EXPORT };
+
 protected:
+
+	virtual BOOL OnInitDialog();
 	afx_msg void OnDestroy();
 	virtual void PostNcDestroy();
 	DECLARE_MESSAGE_MAP()
+private:
+	void InitCheckbox(CString section, int nID);
+public:
 	afx_msg int OnCreate(LPCREATESTRUCT lpCreateStruct);
 	afx_msg void OnClose();
+	afx_msg void OnBnClickedCancel();
+	afx_msg void OnBnClickedOk();
+	afx_msg void OnDeltaposSpinModify(NMHDR *pNMHDR, LRESULT *pResult);
+	afx_msg int OnVKeyToItem(UINT, CListBox*, UINT);
+	afx_msg void OnDeltaposSpinOrder(NMHDR *pNMHDR, LRESULT *pResult);
 };
 
-#endif

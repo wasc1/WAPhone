@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -120,28 +120,31 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	CRect rtl = rt;
 	UINT state = lpDrawItemStruct->itemState;	//Get state of the button
+    
+    UINT uStyleTheme = RBS_NORMAL;
+    if (m_hTheme) {
+        if ((state & ODS_SELECTED)) {
+            uStyleTheme = PBS_PRESSED;
+        }
+        else if (GetCapture() == this) {
+            uStyleTheme = PBS_HOT;
+        }
+    }
 
-	if (!m_hTheme) {
-		UINT uStyle = DFCS_BUTTONPUSH;
-		if ((state & ODS_SELECTED)) {
-			uStyle |= DFCS_PUSHED;
-			rtl.left += 1;
-			rtl.top += 1;
-		}
-		dc.DrawFrameControl(rt, DFC_BUTTON, uStyle);
-	}
-	else {
-		UINT uStyleTheme = RBS_NORMAL;
-		if ((state & ODS_SELECTED)) {
-			uStyleTheme = PBS_PRESSED;
-		}
-		else if (GetCapture() == this) {
-			uStyleTheme = PBS_HOT;
-		}
-		DrawThemeBackground(m_hTheme, dc.m_hDC,
-			BP_PUSHBUTTON, uStyleTheme,
-			rt, NULL);
-	}
+    if (m_hTheme) {
+        DrawThemeBackground(m_hTheme, dc.m_hDC,
+            BP_PUSHBUTTON, uStyleTheme,
+            rt, NULL);
+    }
+    else {
+        UINT uStyle = DFCS_BUTTONPUSH;
+        if ((state & ODS_SELECTED)) {
+            uStyle |= DFCS_PUSHED;
+            rtl.left += 1;
+            rtl.top += 1;
+        }
+        dc.DrawFrameControl(rt, DFC_BUTTON, uStyle);
+    }
 
 	CString strTemp;
 	GetWindowText(strTemp);		// Get the caption which have been set
@@ -152,9 +155,15 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	CString letters;
 	COLORREF crOldColor;
+    bool useTheme = m_hTheme;
 	if (!forceNumeric && m_map.Lookup(strTemp, letters)) {
 		rtl.left += x14;
-		dc.DrawText(strTemp, rtl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);		// Draw out the caption
+        if (useTheme) {
+            DrawThemeText(m_hTheme, dc.GetSafeHdc(), BP_PUSHBUTTON, uStyleTheme, strTemp, -1, DT_LEFT | DT_VCENTER | DT_SINGLELINE, 0, rtl);
+        }
+        else {
+            dc.DrawText(strTemp, rtl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        }
 		HFONT hOldFont = (HFONT)SelectObject(dc.m_hDC, m_FontLetters);
 		// Do your text drawing
 		rtl.left += x12;
@@ -172,7 +181,7 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		else {
 			crOldColor = dc.SetTextColor(RGB(127, 127, 127));
 		}
-		dc.DrawText(strTemp, rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE);		// Draw out the caption
+		dc.DrawText(strTemp, rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		dc.SetTextColor(crOldColor);
 	}
 
