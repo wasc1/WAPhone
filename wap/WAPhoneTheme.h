@@ -59,8 +59,17 @@ namespace WAPhoneTheme
 
 	// Desenho proprio para a barra de abas e botoes de icone.
 	void AttachTabControl(HWND tab);
-	void AttachIconButton(HWND button, WCHAR glyph);
+	// color: cor fixa do icone (CLR_INVALID = cor do texto). checkedGlyph: icone quando marcado.
+	void AttachIconButton(HWND button, WCHAR glyph, COLORREF color = CLR_INVALID, WCHAR checkedGlyph = 0);
+	COLORREF Star();
 
 	// Ajusta controles nativos (listas, cabecalhos, combobox) ao tema atual.
 	void ApplyToChildren(HWND parent);
+
+	// Utilitarios de desenho para os componentes do WAPhone.
+	COLORREF Warning();
+	COLORREF Blend(COLORREF a, COLORREF b, int percentB);
+	HFONT Font(int px, int weight);
+	void Rounded(HDC hdc, const CRect& rect, float radius, COLORREF fill, COLORREF border = CLR_INVALID);
+	void Glyph(HDC hdc, WCHAR glyph, const CRect& rect, int px, COLORREF color);
 }

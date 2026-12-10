@@ -301,3 +301,15 @@ Permitir reescrita de IP
 Desativar timers de sessao
 [Could not check for updates.]
 Nao foi possivel verificar atualizacoes.
+[Speed Dial]
+Discagem rapida
+[New Speed Dial]
+Novo atalho
+[Edit Speed Dial]
+Editar atalho
+[Move Up]
+Mover para cima
+[Move Down]
+Mover para baixo
+[Remove this speed dial?]
+Remover este atalho?

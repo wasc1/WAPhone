@@ -18,6 +18,8 @@ namespace
 	COLORREF g_surfaceBrushColor = CLR_INVALID;
 
 	const TCHAR* kHotProp = _T("WAPhoneHot");
+	const TCHAR* kColorProp = _T("WAPhoneColor");
+	const TCHAR* kCheckedGlyphProp = _T("WAPhoneCheckedGlyph");
 
 	// Icones: Segoe Fluent Icons (Windows 11) ou Segoe MDL2 Assets (Windows 10).
 	const WCHAR kGlyphPhone = 0xE717;
@@ -399,6 +401,11 @@ namespace
 		bool pressed = (state & BST_PUSHED) != 0;
 		bool checked = (state & BST_CHECKED) != 0;
 		bool hot = IsHot(hwnd);
+		HANDLE colorProp = GetProp(hwnd, kColorProp);
+		COLORREF custom = colorProp ? (COLORREF)((UINT_PTR)colorProp - 1) : CLR_INVALID;
+		if (checked && GetProp(hwnd, kCheckedGlyphProp)) {
+			glyph = (WCHAR)(UINT_PTR)GetProp(hwnd, kCheckedGlyphProp);
+		}
 
 		CRect shape = client;
 		shape.DeflateRect(Scale(2, dpi), Scale(2, dpi));
@@ -410,8 +417,9 @@ namespace
 			fill = WAPhoneTheme::DisabledSurface();
 		}
 		else if (checked) {
-			fill = Mix(WAPhoneTheme::Surface(), WAPhoneTheme::Accent(), WAPhoneTheme::IsDark() ? 35 : 15);
-			edge = Mix(WAPhoneTheme::Border(), WAPhoneTheme::Accent(), 50);
+			COLORREF tint = custom != CLR_INVALID ? custom : WAPhoneTheme::Accent();
+			fill = Mix(WAPhoneTheme::Surface(), tint, WAPhoneTheme::IsDark() ? 30 : 15);
+			edge = Mix(WAPhoneTheme::Border(), tint, 50);
 		}
 		else if (pressed) {
 			fill = WAPhoneTheme::SurfacePressed();
@@ -427,7 +435,7 @@ namespace
 			if (px > Scale(18, dpi)) {
 				px = Scale(18, dpi);
 			}
-			COLORREF color = !enabled ? WAPhoneTheme::DisabledText() : (checked ? WAPhoneTheme::Accent() : WAPhoneTheme::Text());
+			COLORREF color = !enabled ? WAPhoneTheme::DisabledText() : (custom != CLR_INVALID ? custom : (checked ? WAPhoneTheme::Accent() : WAPhoneTheme::Text()));
 			DrawGlyph(hdc, glyph, client, px, color);
 		}
 		else {
@@ -491,6 +499,8 @@ namespace
 		}
 		case WM_NCDESTROY:
 			RemoveProp(hwnd, kHotProp);
+			RemoveProp(hwnd, kColorProp);
+			RemoveProp(hwnd, kCheckedGlyphProp);
 			RemoveWindowSubclass(hwnd, IconButtonProc, id);
 			break;
 		}
@@ -974,9 +984,15 @@ namespace WAPhoneTheme
 		}
 	}
 
-	void AttachIconButton(HWND button, WCHAR glyph)
+	void AttachIconButton(HWND button, WCHAR glyph, COLORREF color, WCHAR checkedGlyph)
 	{
 		if (button) {
+			if (color != CLR_INVALID) {
+				SetProp(button, kColorProp, (HANDLE)(UINT_PTR)(color + 1));
+			}
+			if (checkedGlyph) {
+				SetProp(button, kCheckedGlyphProp, (HANDLE)(UINT_PTR)checkedGlyph);
+			}
 			SetWindowTheme(button, L"", L"");
 			SetWindowSubclass(button, IconButtonProc, 1, (DWORD_PTR)glyph);
 			InvalidateRect(button, NULL, TRUE);
@@ -987,5 +1003,28 @@ namespace WAPhoneTheme
 	{
 		EnumChildWindows(parent, ApplyChildProc, g_dark ? 1 : 0);
 		RedrawWindow(parent, NULL, NULL, RDW_INVALIDATE | RDW_ERASE | RDW_FRAME | RDW_ALLCHILDREN);
+	}
+
+	COLORREF Star() { return RGB(250, 190, 20); }
+	COLORREF Warning() { return g_dark ? RGB(255, 176, 64) : RGB(255, 159, 28); }
+
+	COLORREF Blend(COLORREF a, COLORREF b, int percentB)
+	{
+		return Mix(a, b, percentB);
+	}
+
+	HFONT Font(int px, int weight)
+	{
+		return GetFont(FaceText, px, weight);
+	}
+
+	void Rounded(HDC hdc, const CRect& rect, float radius, COLORREF fill, COLORREF border)
+	{
+		FillRound(hdc, rect, radius, fill, border);
+	}
+
+	void Glyph(HDC hdc, WCHAR glyph, const CRect& rect, int px, COLORREF color)
+	{
+		DrawGlyph(hdc, glyph, rect, px, color);
 	}
 }

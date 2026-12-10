@@ -13,4 +13,11 @@ namespace WAPhoneSettings
 
 	bool CompactMode();
 	void SetCompactMode(bool value);
+
+	bool SpeedDialOpen();
+	void SetSpeedDialOpen(bool value);
+
+	// Acesso generico a secao [WAPhone].
+	CString GetString(LPCTSTR key);
+	void SetString(LPCTSTR key, LPCTSTR value);
 }

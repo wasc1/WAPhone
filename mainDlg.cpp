@@ -50,6 +50,7 @@
 #include "iphlpapi.h"
 #include "wininet.h"
 #include "wap/WAPhoneUpdater.h" // WAPHONE
+#include "wap/WAPhoneSpeedDial.h" // WAPHONE
 #pragma comment(lib, "iphlpapi.lib")
 
 #ifdef _DEBUG
@@ -1364,6 +1365,7 @@ LRESULT MainDlg::onBuddyState(WPARAM wParam, LPARAM lParam)
                 //--
                 pageContacts->PresenceReceived(buddyNumber, image, ringing, &info);
                 pageDialer->PresenceReceived(buddyNumber, image, ringing);
+                WAPhoneSpeedDial::PresenceReceived(*buddyNumber, image, ringing); // WAPHONE
             }
         }
     }
@@ -6357,6 +6359,7 @@ void MainDlg::Subscribe()
     isSubscribed = true;
     pageContacts->PresenceSubscribe();
     pageDialer->PresenceSubscribe();
+    WAPhoneSpeedDial::Subscribe(); // WAPHONE
 }
 
 void MainDlg::Unsubscribe()
@@ -6378,6 +6381,7 @@ void MainDlg::Unsubscribe()
     }
     pageContacts->PresenceReset();
     pageDialer->PresenceReset();
+    WAPhoneSpeedDial::ResetPresence(); // WAPHONE
     isSubscribed = false;
 }
 

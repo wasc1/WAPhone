@@ -13,6 +13,7 @@
 #define ID_WAPHONE_THEME_SYSTEM   45010
 #define ID_WAPHONE_THEME_LIGHT    45011
 #define ID_WAPHONE_THEME_DARK     45012
+#define ID_WAPHONE_SPEEDDIAL      45020
 
 // Declaracoes injetadas na classe MainDlg.
 #define WAPHONE_MAINDLG_MEMBERS \
@@ -23,10 +24,14 @@ public: \
 	void WAPhoneAppendMenuItems(CMenu* menu); \
 	void WAPhoneApplyTheme(); \
 	void WAPhoneApplyLayout(bool save); \
+	void WAPhoneLayoutPanel(); \
+	int WAPhonePanelWidth(); \
 	afx_msg void OnWAPhoneThemeMode(UINT id); \
-	afx_msg void OnWAPhoneToggleCompactMode();
+	afx_msg void OnWAPhoneToggleCompactMode(); \
+	afx_msg void OnWAPhoneToggleSpeedDial();
 
 // Entradas injetadas no BEGIN_MESSAGE_MAP de MainDlg.
 #define WAPHONE_MAINDLG_MESSAGE_MAP \
 	ON_COMMAND_RANGE(ID_WAPHONE_THEME_SYSTEM, ID_WAPHONE_THEME_DARK, &MainDlg::OnWAPhoneThemeMode) \
-	ON_COMMAND(ID_WAPHONE_TOGGLE_COMPACT, &MainDlg::OnWAPhoneToggleCompactMode)
+	ON_COMMAND(ID_WAPHONE_TOGGLE_COMPACT, &MainDlg::OnWAPhoneToggleCompactMode) \
+	ON_BN_CLICKED(ID_WAPHONE_SPEEDDIAL, &MainDlg::OnWAPhoneToggleSpeedDial)

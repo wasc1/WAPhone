@@ -76,7 +76,7 @@ O objetivo é que um `git merge upstream` gere o mínimo possível de conflitos.
 | `const.h`          | `#include "wap/WAPhoneBranding.h"` no final                    |
 | `define.h`         | `#include "wap/WAPhoneOverrides.h"` no final                   |
 | `mainDlg.h`        | `WAPHONE_MAINDLG_MEMBERS` no fim da classe                    |
-| `mainDlg.cpp`      | include do updater, message map, `WAPhoneBeforeCreate()`, `WAPhoneAdjustInitialSize()`, `WAPhoneAfterInitUI()`, `WAPhoneApplyTheme()` em `ApplyTheme()`, `WAPhoneAppendMenuItems()`, `CheckUpdates()`, `OnUpdateCheckerLoaded()`, guarda do site |
+| `mainDlg.cpp`      | include do updater, message map, `WAPhoneBeforeCreate()`, `WAPhoneAdjustInitialSize()`, `WAPhoneAfterInitUI()`, `WAPhoneApplyTheme()` em `ApplyTheme()`, `WAPhoneAppendMenuItems()`, presença da discagem rápida (`WAPhoneSpeedDial::` em `onBuddyState`, `Subscribe`, `Unsubscribe`), `CheckUpdates()`, `OnUpdateCheckerLoaded()`, guarda do site |
 | `microsip.cpp`     | crash report desativado (`WAPHONE_SEND_CRASH_REPORTS`)         |
 | `global.cpp`       | guarda do link de ajuda                                        |
 | `BaseDialog.*`     | `OnCtlColor` com o tema (todos os diálogos)                    |
@@ -101,6 +101,12 @@ Ganchos **visuais**: uma linha que entrega o desenho do controle ao
 A barra de abas, o botão de menu e os botões de ícone (vídeo, mensagem, mudo)
 são redesenhados por subclass em `WAPhoneTheme::AttachTabControl()` e
 `AttachIconButton()`, sem tocar nos arquivos do MicroSIP.
+
+Discagem rápida: `wap/WAPhoneSpeedDial.cpp` (painel com até 20 atalhos,
+aberto pelo botão de estrela ao lado do menu). Os atalhos ficam em
+`[WAPhone] SpeedDialNName/SpeedDialNNumber` no `.ini`. Com o painel aberto,
+`MainDlg` recebe no `WM_SIZE` a largura sem o painel, então o layout do
+MicroSIP não muda.
 
 Ícones: `wap/res/WAPhone.ico` e `WAPhone-inactive.ico` (bandeja sem conta)
 são gerados do W da marca (`wap/res/logo-w.png`) por
