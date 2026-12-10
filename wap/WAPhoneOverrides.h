@@ -26,3 +26,10 @@
 // o WAPhone usa wap/WAPhoneUpdater.cpp (GitHub Releases).
 #undef _GLOBAL_URL_CHECK_VERSION
 #define _GLOBAL_URL_CHECK_VERSION ""
+
+// Icones com o "W" da WAP (gerados por scripts\Build-Icons.ps1).
+#undef _GLOBAL_ICON
+#define _GLOBAL_ICON "wap\\res\\WAPhone.ico"
+
+#undef _GLOBAL_ICON_INACTIVE
+#define _GLOBAL_ICON_INACTIVE "wap\\res\\WAPhone-inactive.ico"

@@ -404,21 +404,23 @@ namespace
 		shape.DeflateRect(Scale(2, dpi), Scale(2, dpi));
 		int side = shape.Width() < shape.Height() ? shape.Width() : shape.Height();
 		float radius = side / 2.0f;
-		COLORREF fill = CLR_INVALID;
-		if (enabled) {
-			if (checked) {
-				fill = Mix(WAPhoneTheme::Window(), WAPhoneTheme::Accent(), WAPhoneTheme::IsDark() ? 35 : 18);
-			}
-			else if (pressed) {
-				fill = WAPhoneTheme::SurfacePressed();
-			}
-			else if (hot) {
-				fill = WAPhoneTheme::SurfaceHover();
-			}
+		COLORREF fill = WAPhoneTheme::Surface();
+		COLORREF edge = WAPhoneTheme::Border();
+		if (!enabled) {
+			fill = WAPhoneTheme::DisabledSurface();
 		}
-		if (fill != CLR_INVALID) {
-			FillRound(hdc, shape, radius, fill);
+		else if (checked) {
+			fill = Mix(WAPhoneTheme::Surface(), WAPhoneTheme::Accent(), WAPhoneTheme::IsDark() ? 35 : 15);
+			edge = Mix(WAPhoneTheme::Border(), WAPhoneTheme::Accent(), 50);
 		}
+		else if (pressed) {
+			fill = WAPhoneTheme::SurfacePressed();
+		}
+		else if (hot) {
+			fill = WAPhoneTheme::SurfaceHover();
+			edge = Mix(WAPhoneTheme::Border(), WAPhoneTheme::Accent(), 35);
+		}
+		FillRound(hdc, shape, radius, fill, edge);
 
 		if (glyph) {
 			int px = shape.Height() * 50 / 100;
@@ -650,21 +652,22 @@ namespace WAPhoneTheme
 		ResolveDark(SystemIsDark() ? TRUE : FALSE);
 	}
 
-	// Paleta: azul #2563EB, ligar verde, desligar vermelho.
-	COLORREF Window() { return g_dark ? RGB(15, 23, 42) : RGB(248, 250, 252); }
-	COLORREF Surface() { return g_dark ? RGB(30, 41, 59) : RGB(255, 255, 255); }
-	COLORREF SurfaceHover() { return g_dark ? RGB(30, 41, 59) : RGB(234, 240, 247); }
-	COLORREF SurfacePressed() { return g_dark ? RGB(51, 65, 85) : RGB(219, 228, 239); }
-	COLORREF Border() { return g_dark ? RGB(51, 65, 85) : RGB(226, 232, 240); }
-	COLORREF Text() { return g_dark ? RGB(241, 245, 249) : RGB(15, 23, 42); }
-	COLORREF MutedText() { return g_dark ? RGB(148, 163, 184) : RGB(100, 116, 139); }
-	COLORREF Accent() { return g_dark ? RGB(59, 130, 246) : RGB(37, 99, 235); }
-	COLORREF AccentHover() { return g_dark ? RGB(96, 165, 250) : RGB(29, 78, 216); }
+	// Paleta da marca WAP (wapconsultoria.tec.br): azul-marinho #1C3D57,
+	// azul #245DFF, verde #18A66A.
+	COLORREF Window() { return g_dark ? RGB(11, 23, 36) : RGB(247, 250, 252); }
+	COLORREF Surface() { return g_dark ? RGB(18, 43, 70) : RGB(255, 255, 255); }
+	COLORREF SurfaceHover() { return g_dark ? RGB(26, 56, 90) : RGB(234, 244, 255); }
+	COLORREF SurfacePressed() { return g_dark ? RGB(33, 70, 115) : RGB(213, 230, 251); }
+	COLORREF Border() { return g_dark ? RGB(36, 64, 95) : RGB(219, 229, 239); }
+	COLORREF Text() { return g_dark ? RGB(245, 251, 255) : RGB(28, 61, 87); }
+	COLORREF MutedText() { return g_dark ? RGB(143, 163, 184) : RGB(100, 116, 135); }
+	COLORREF Accent() { return g_dark ? RGB(77, 127, 255) : RGB(36, 93, 255); }
+	COLORREF AccentHover() { return g_dark ? RGB(122, 159, 255) : RGB(7, 87, 200); }
 	COLORREF AccentText() { return RGB(255, 255, 255); }
-	COLORREF DisabledSurface() { return g_dark ? RGB(30, 41, 59) : RGB(226, 232, 240); }
-	COLORREF DisabledText() { return g_dark ? RGB(100, 116, 139) : RGB(148, 163, 184); }
-	COLORREF Success() { return g_dark ? RGB(34, 197, 94) : RGB(22, 163, 74); }
-	COLORREF Danger() { return g_dark ? RGB(239, 68, 68) : RGB(220, 38, 38); }
+	COLORREF DisabledSurface() { return g_dark ? RGB(20, 37, 56) : RGB(230, 237, 244); }
+	COLORREF DisabledText() { return g_dark ? RGB(79, 102, 128) : RGB(160, 174, 189); }
+	COLORREF Success() { return g_dark ? RGB(34, 181, 115) : RGB(24, 166, 106); }
+	COLORREF Danger() { return g_dark ? RGB(240, 96, 93) : RGB(229, 72, 77); }
 
 	HBRUSH WindowBrush()
 	{
@@ -719,11 +722,11 @@ namespace WAPhoneTheme
 		bool disabled = (lpDIS->itemState & ODS_DISABLED) != 0;
 
 		FillSolid(hdc, r, Window());
-		if (!disabled && (pressed || hot)) {
-			CRect key = r;
-			key.DeflateRect(Scale(3, dpi), Scale(2, dpi));
-			FillRound(hdc, key, (float)Scale(12, dpi), pressed ? SurfacePressed() : SurfaceHover());
-		}
+		CRect key = r;
+		key.DeflateRect(Scale(3, dpi), Scale(3, dpi));
+		COLORREF face = disabled ? DisabledSurface() : (pressed ? SurfacePressed() : (hot ? SurfaceHover() : Surface()));
+		COLORREF edge = !disabled && (pressed || hot) ? Mix(Border(), Accent(), 35) : Border();
+		FillRound(hdc, key, (float)Scale(12, dpi), face, edge);
 
 		WCHAR glyph = 0;
 		if (!forceNumeric) {

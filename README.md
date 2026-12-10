@@ -102,6 +102,10 @@ A barra de abas, o botão de menu e os botões de ícone (vídeo, mensagem, mudo
 são redesenhados por subclass em `WAPhoneTheme::AttachTabControl()` e
 `AttachIconButton()`, sem tocar nos arquivos do MicroSIP.
 
+Ícones: `wap/res/WAPhone.ico` e `WAPhone-inactive.ico` (bandeja sem conta)
+são gerados do W da marca (`wap/res/logo-w.png`) por
+`scripts\Build-Icons.ps1` e ligados em `wap/WAPhoneOverrides.h`.
+
 ---
 
 ## Como atualizar para uma nova versão do MicroSIP

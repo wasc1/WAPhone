@@ -38,6 +38,7 @@ PrivilegesRequired=lowest
 OutputDir={#OutputDir}
 OutputBaseFilename=WAPhone-Setup
 UninstallDisplayIcon={app}\WAPhone.exe
+SetupIconFile=..\res\WAPhone.ico
 UninstallDisplayName=WAPhone
 Compression=lzma2
 SolidCompression=yes
