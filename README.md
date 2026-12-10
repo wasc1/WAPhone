@@ -6,6 +6,17 @@ Softphone SIP para Windows baseado no [MicroSIP](https://www.microsip.org/)
 O repositório é organizado para que **as atualizações do MicroSIP e as
 personalizações do WAPhone não interfiram umas nas outras**.
 
+## Download
+
+Os links abaixo são fixos e sempre entregam a versão mais recente:
+
+- **Instalador:** <https://github.com/wasc1/WAPhone/releases/latest/download/WAPhone-Setup.exe>
+- **Portátil (zip):** <https://github.com/wasc1/WAPhone/releases/latest/download/WAPhone-Portable.zip>
+
+O instalador é por usuário e não pede permissão de administrador. As configurações
+ficam em `%APPDATA%\WAPhone` e são mantidas nas atualizações. Na versão portátil,
+elas ficam ao lado do `WAPhone.exe`.
+
 ---
 
 ## Como o repositório está organizado
@@ -117,10 +128,25 @@ Repositório configurado em `wap/WAPhoneBranding.h`:
 
 A cada versão:
 
-1. Aumente `WAPHONE_VERSION` em `wap/WAPhoneBranding.h` (ex.: `1.1.0`).
-2. Compile em Release, faça commit e crie a tag: `git tag v1.1.0`, `git push --tags`.
-3. No GitHub, crie uma **Release** a partir da tag `v1.1.0`, anexe o instalador
-   ou o `.zip`, e escreva as novidades na descrição. Esse texto aparece no aviso.
+1. Aumente `WAPHONE_VERSION` em `wap/WAPhoneBranding.h` (ex.: `1.1.0`) e faça commit.
+2. Gere e publique:
+
+   ```powershell
+   .\scripts\Build-Release.ps1 -Publish -NotesFile .\notas.md
+   ```
+
+   O script compila, gera `WAPhone-Setup.exe`, `WAPhone-Portable.zip` e
+   `SHA256SUMS.txt` em `dist\`, cria a tag `v1.1.0` e a Release no GitHub com
+   esses arquivos. O texto de `notas.md` aparece no aviso de atualização.
+   (Requer o GitHub CLI autenticado: `winget install GitHub.cli` e `gh auth login`.)
+   Sem `-Publish`, só gera os arquivos em `dist\`.
+
+Os nomes dos arquivos são sempre os mesmos, por isso os links da seção
+[Download](#download) nunca mudam.
+
+Requisitos para gerar o instalador: [Inno Setup 6](https://jrsoftware.org/isinfo.php)
+(`winget install JRSoftware.InnoSetup`). O script do instalador é
+`wap/installer/WAPhone.iss`.
 
 A frequência da verificação segue a configuração original do MicroSIP
 (Configurações > Atualizações). O menu "Verificar atualizações" força a checagem.
