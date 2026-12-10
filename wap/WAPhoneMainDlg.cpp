@@ -1,4 +1,4 @@
-// WAPhone - extensoes da janela principal (CmainDlg).
+// WAPhone - extensoes da janela principal (MainDlg).
 // Ver wap/WAPhoneMainDlg.h para a lista de ganchos nos arquivos do MicroSIP.
 
 #include "stdafx.h"
@@ -22,22 +22,22 @@ namespace
 	}
 }
 
-// Inicio de CmainDlg::OnCreate, antes da criacao dos controles.
-void CmainDlg::WAPhoneBeforeCreate()
+// Inicio de MainDlg::OnCreate, antes da criacao dos controles.
+void MainDlg::WAPhoneBeforeCreate()
 {
 	CMFCButton::EnableWindowsTheming(FALSE);
 	WAPhoneTheme::SetDark(WAPhoneSettings::DarkTheme());
 }
 
-// Logo apos CmainDlg::InitUI() em OnCreate.
-void CmainDlg::WAPhoneAfterInitUI()
+// Logo apos MainDlg::InitUI() em OnCreate.
+void MainDlg::WAPhoneAfterInitUI()
 {
 	WAPhoneApplyTheme();
 	WAPhoneApplyLayout(false);
 }
 
 // Ajusta o tamanho inicial da janela calculado pelo MicroSIP.
-void CmainDlg::WAPhoneAdjustInitialSize(int& width, int& height, int compactWidth, int compactHeight)
+void MainDlg::WAPhoneAdjustInitialSize(int& width, int& height, int compactWidth, int compactHeight)
 {
 	if (WAPhoneSettings::CompactMode()) {
 		width = compactWidth;
@@ -55,13 +55,13 @@ void CmainDlg::WAPhoneAdjustInitialSize(int& width, int& height, int compactWidt
 }
 
 // Itens extras no menu principal (logo apos "Always on Top").
-void CmainDlg::WAPhoneAppendMenuItems(CMenu* menu)
+void MainDlg::WAPhoneAppendMenuItems(CMenu* menu)
 {
 	menu->AppendMenu(MF_STRING | (WAPhoneSettings::DarkTheme() ? MF_CHECKED : 0), ID_WAPHONE_TOGGLE_THEME, Translate(_T("Dark Theme")));
 	menu->AppendMenu(MF_STRING | (WAPhoneSettings::CompactMode() ? MF_CHECKED : 0), ID_WAPHONE_TOGGLE_COMPACT, Translate(_T("Compact Mode")));
 }
 
-void CmainDlg::WAPhoneApplyTheme()
+void MainDlg::WAPhoneApplyTheme()
 {
 	WAPhoneTheme::SetDark(WAPhoneSettings::DarkTheme());
 
@@ -91,7 +91,7 @@ void CmainDlg::WAPhoneApplyTheme()
 	Invalidate(TRUE);
 }
 
-void CmainDlg::WAPhoneApplyLayout(bool save)
+void MainDlg::WAPhoneApplyLayout(bool save)
 {
 	CRect rect;
 	GetWindowRect(&rect);
@@ -117,13 +117,13 @@ void CmainDlg::WAPhoneApplyLayout(bool save)
 	}
 }
 
-void CmainDlg::OnWAPhoneToggleTheme()
+void MainDlg::OnWAPhoneToggleTheme()
 {
 	WAPhoneSettings::SetDarkTheme(!WAPhoneSettings::DarkTheme());
 	WAPhoneApplyTheme();
 }
 
-void CmainDlg::OnWAPhoneToggleCompactMode()
+void MainDlg::OnWAPhoneToggleCompactMode()
 {
 	WAPhoneSettings::SetCompactMode(!WAPhoneSettings::CompactMode());
 	WAPhoneApplyLayout(true);

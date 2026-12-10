@@ -1,6 +1,6 @@
 // CIconButton.cpp : implementation file   
 //   
-#include "StdAfx.h"   
+#include "stdafx.h"
 #include "IconButton.h"   
 
 // CIconButton   

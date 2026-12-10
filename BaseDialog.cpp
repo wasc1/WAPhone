@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,14 +24,14 @@
 #include "wap/WAPhoneTheme.h" // WAPHONE
 
 CBaseDialog::CBaseDialog(UINT nIDTemplate, CWnd* pParent /*=NULL*/)
-	: CDialog(nIDTemplate, pParent),
+	: CThemeDialog(nIDTemplate, pParent),
 	m_szMinimum(0, 0)
 {
 	mainWnd = NULL;
 }
 
 
-BEGIN_MESSAGE_MAP(CBaseDialog, CDialog)
+BEGIN_MESSAGE_MAP(CBaseDialog, CThemeDialog)
 	//{{AFX_MSG_MAP(CBaseDialog)
 	ON_WM_GETMINMAXINFO()
 	ON_WM_SIZE()
@@ -74,21 +74,21 @@ BOOL CBaseDialog::PreTranslateMessage(MSG* pMsg)
 						catched = true;
 					}
 				}
-				if (pMsg->wParam == 'M') {
-					postCommand = ID_ACCOUNT_EDIT_RANGE;
-				}
-				if (pMsg->wParam == 'L') {
-					postCommand = ID_ACCOUNT_EDIT_LOCAL;
-				}
-				if (pMsg->wParam == 'P') {
-					postCommand = ID_SETTINGS;
-				}
-				if (pMsg->wParam == 'S') {
-					postCommand = ID_SHORTCUTS;
-				}
-				if (pMsg->wParam == 'Q') {
-					postCommand = ID_EXIT;
-				}
+                if (pMsg->wParam == 'M') {
+                    postCommand = ID_ACCOUNT_EDIT_RANGE;
+                }
+                if (pMsg->wParam == 'L') {
+                    postCommand = ID_ACCOUNT_EDIT_LOCAL;
+                }
+                if (pMsg->wParam == 'P') {
+                    postCommand = ID_SETTINGS;
+                }
+                if (pMsg->wParam == 'S') {
+                    postCommand = ID_SHORTCUTS;
+                }
+                if (pMsg->wParam == 'Q') {
+                    postCommand = ID_EXIT;
+                }
 				if (pMsg->wParam == VK_OEM_3 || pMsg->wParam == 'I') {
 					postCommand = ID_MUTE_INPUT;
 				}
@@ -108,7 +108,7 @@ BOOL CBaseDialog::PreTranslateMessage(MSG* pMsg)
 				if (pMsg->wParam == VK_F4) {
 
 					//hangup
-					pjsua_call_hangup_all();
+					msip_call_hangup_all();
 					catched = true;
 				}
 				if (pMsg->wParam == VK_ESCAPE) {
@@ -151,7 +151,7 @@ BOOL CBaseDialog::PreTranslateMessage(MSG* pMsg)
 		}
 	}
 	if (!catched) {
-		return CDialog::PreTranslateMessage(pMsg);
+		return CThemeDialog::PreTranslateMessage(pMsg);
 	}
 	else {
 		return TRUE;
@@ -205,7 +205,7 @@ void CBaseDialog::AutoUnmove(HWND hWnd)
 
 BOOL CBaseDialog::OnInitDialog()
 {
-	CDialog::OnInitDialog();
+	CThemeDialog::OnInitDialog();
 
 	// use the initial dialog size as the default minimum
 	if ((m_szMinimum.cx == 0) && (m_szMinimum.cy == 0))
@@ -225,7 +225,7 @@ BOOL CBaseDialog::OnInitDialog()
 
 void CBaseDialog::OnGetMinMaxInfo(MINMAXINFO FAR * lpMMI)
 {
-	CDialog::OnGetMinMaxInfo(lpMMI);
+	CThemeDialog::OnGetMinMaxInfo(lpMMI);
 
 	if (lpMMI->ptMinTrackSize.x < m_szMinimum.cx)
 		lpMMI->ptMinTrackSize.x = m_szMinimum.cx;
@@ -235,7 +235,7 @@ void CBaseDialog::OnGetMinMaxInfo(MINMAXINFO FAR * lpMMI)
 
 void CBaseDialog::OnSize(UINT nType, int cx, int cy)
 {
-	CDialog::OnSize(nType, cx, cy);
+	CThemeDialog::OnSize(nType, cx, cy);
 
 	int iXDelta = cx - m_szInitial.cx;
 	int iYDelta = cy - m_szInitial.cy;
@@ -264,5 +264,5 @@ void CBaseDialog::OnSize(UINT nType, int cx, int cy)
 HBRUSH CBaseDialog::OnCtlColor(CDC* pDC, CWnd* pWnd, UINT nCtlColor)
 {
 	// WAPHONE: tema aplicado a todos os dialogos derivados de CBaseDialog
-	return WAPhoneTheme::CtlColor(pDC, nCtlColor, CDialog::OnCtlColor(pDC, pWnd, nCtlColor));
+	return WAPhoneTheme::CtlColor(pDC, nCtlColor, CThemeDialog::OnCtlColor(pDC, pWnd, nCtlColor));
 }

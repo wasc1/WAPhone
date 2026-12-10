@@ -5,8 +5,8 @@
 // com WAPHONE_VERSION e, se houver versao nova, pergunta ao usuario e abre a
 // pagina da Release no navegador. Nada e baixado ou instalado automaticamente.
 //
-// Ganchos em mainDlg.cpp: inicio de CmainDlg::CheckUpdates() e de
-// CmainDlg::OnUpdateCheckerLoaded(). A frequencia da verificacao continua
+// Ganchos em mainDlg.cpp: inicio de MainDlg::CheckUpdates() e de
+// MainDlg::OnUpdateCheckerLoaded(). A frequencia da verificacao continua
 // sendo a configuracao original do MicroSIP (Settings > updates).
 
 #pragma once

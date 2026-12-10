@@ -66,7 +66,7 @@ O objetivo é que um `git merge upstream` gere o mínimo possível de conflitos.
 |--------------------|----------------------------------------------------------------|
 | `const.h`          | `#include "wap/WAPhoneBranding.h"` no final                    |
 | `define.h`         | `#include "wap/WAPhoneOverrides.h"` no final                   |
-| `mainDlg.h`        | `WAPHONE_CMAINDLG_MEMBERS` no fim da classe                    |
+| `mainDlg.h`        | `WAPHONE_MAINDLG_MEMBERS` no fim da classe                    |
 | `mainDlg.cpp`      | include do updater, message map, `WAPhoneBeforeCreate()`, `WAPhoneAdjustInitialSize()`, `WAPhoneAfterInitUI()`, `WAPhoneAppendMenuItems()`, `CheckUpdates()`, `OnUpdateCheckerLoaded()`, guarda do site |
 | `microsip.cpp`     | crash report desativado (`WAPHONE_SEND_CRASH_REPORTS`)         |
 | `global.cpp`       | guarda do link de ajuda                                        |
@@ -134,7 +134,18 @@ A frequência da verificação segue a configuração original do MicroSIP
 ## Build
 
 - Visual Studio 2022 com o componente **MFC para v143** e o Windows SDK 10.0.19041.0
-- Dependências compiladas em `..\` (pjproject com a mesma versão usada pelo MicroSIP)
+- A partir do MicroSIP 3.23, o projeto deve ficar **dentro da árvore do pjproject**
+  (usa `..\build\vs\pjproject-vs14-common-config.props` para escolher toolset/SDK).
+  Layout esperado da pasta pai:
+
+  ```
+  pjproject/                 <- árvore do pjproject (versão usada pelo MicroSIP)
+    build/vs/                <- props de build do pjproject
+    pjlib/ pjsip/ pjmedia/ pjnath/ pjlib-util/
+    third_party/             <- inclui SQLiteCpp, bcg729, opus, sdl, ...
+    lib/                     <- libpjproject-*.lib compilada
+    WAPhone/                 <- este repositório
+  ```
 
 ```
 MSBuild WAPhone.vcxproj /p:Configuration=Release /p:Platform=Win32 /m

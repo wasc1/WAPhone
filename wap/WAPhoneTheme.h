@@ -23,4 +23,8 @@ namespace WAPhoneTheme
 
 	// Aplica as cores do tema em WM_CTLCOLOR (fundo de dialogos e textos estaticos).
 	HBRUSH CtlColor(CDC* pDC, UINT nCtlColor, HBRUSH defaultBrush);
+
+	// Desenha o fundo de uma tecla do discador (CButtonDialer) e define a cor
+	// do texto no DC.
+	void DrawDialerKey(CDC* pDC, const CRect& rect, bool pressed, bool hot, int dpi);
 }

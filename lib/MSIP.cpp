@@ -16,12 +16,12 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
+#include "stdafx.h"
+
 #define THIS_FILENAME "MSIP.cpp"
 
 #include "MSIP.h"
 using namespace MSIP;
-
-#include <afxsock.h>
 
 #include "langpack.h"
 #include "settings.h"
@@ -29,11 +29,11 @@ using namespace MSIP;
 #include <Netlistmgr.h>
 #include <sddl.h>
 
-CStringA msip_md5sum(CStringA& str)
+CStringA msip_md5sum(const CStringA& str)
 {
     CStringA md5sum;
     DWORD cbContent = str.GetLength();
-    BYTE* pbContent = (BYTE*)str.GetBuffer();
+    BYTE* pbContent = (BYTE*)str.GetString();
     pj_md5_context ctx;
     pj_uint8_t digest[16];
     pj_md5_init(&ctx);
@@ -48,7 +48,7 @@ CStringA msip_md5sum(CStringA& str)
     return md5sum;
 }
 
-CStringA msip_md5sum(CString& str)
+CStringA msip_md5sum(const CString& str)
 {
     return msip_md5sum(Utf8EncodeUni(str));
 }
@@ -131,7 +131,7 @@ void msip_audio_input_set_volume(int val, bool mute)
     pjsua_conf_adjust_rx_level(0, (float)val / 100);
 }
 
-pj_status_t msip_verify_sip_url(CString& url)
+pj_status_t msip_verify_sip_url(const CString& url)
 {
     if (!is_pjsua_running()) {
         return PJSIP_ENOTINITIALIZED;
@@ -157,7 +157,7 @@ void MSIP::GetScreenRect(CRect* rect)
     rect->bottom = GetSystemMetrics(SM_CYVIRTUALSCREEN) - rect->top;
 }
 
-CString MSIP::GetErrorMessage(pj_status_t status)
+CString MSIP::GetErrorMessage(pj_status_t status, CString &descr)
 {
     CStringA str;
     if (!is_pjsua_running()) {
@@ -168,9 +168,14 @@ CString MSIP::GetErrorMessage(pj_status_t status)
     }
     else if (status == PJSIP_EAUTHACCNOTFOUND || status == PJSIP_EAUTHACCDISABLED) {
         str = "Account or credentials not found.";
+        descr = Translate(CString("Activate or add an account in the main menu of the softphone."));
+        descr.AppendFormat(_T("\n\n%s"), Translate(_T("If you don't have your account details, contact your IP telephony provider to obtain them.")));
     }
     else if (status == 130051) {
-        str = "Unable to connect to remote server.";
+        str = "Unable to connect to the remote server.";
+    }
+    else if (status == 130022) {
+        str = "Unable to send the network request.";
     }
     else {
         char* buf = str.GetBuffer(PJ_ERR_MSG_SIZE - 1);
@@ -181,13 +186,20 @@ CString MSIP::GetErrorMessage(pj_status_t status)
             str = str.Left(i - 1);
         }
     }
-    return Translate(CString(str).GetBuffer());
+    return Translate(CString(str));
 }
 
-BOOL MSIP::ShowErrorMessage(pj_status_t status)
+BOOL MSIP::ShowErrorMessage(CWnd* wnd, pj_status_t status)
 {
     if (status != PJ_SUCCESS) {
-        AfxMessageBox(GetErrorMessage(status));
+        CString descr;
+        CString message = GetErrorMessage(status, descr);
+        TaskDialog(wnd->GetSafeHwnd(), AfxGetInstanceHandle(),
+            _T(_GLOBAL_NAME_NICE),
+            message,
+            descr,
+            TDCBF_OK_BUTTON,
+            TD_WARNING_ICON, NULL);
         return TRUE;
     }
     else {
@@ -195,7 +207,7 @@ BOOL MSIP::ShowErrorMessage(pj_status_t status)
     }
 }
 
-CString MSIP::RemovePort(CString domain)
+CString MSIP::RemovePort(const CString& domain)
 {
     int pos = domain.Find(_T(":"));
     if (pos != -1) {
@@ -206,99 +218,141 @@ CString MSIP::RemovePort(CString domain)
     }
 }
 
-BOOL MSIP::IsIP(CString host)
+bool MSIP::IsIP(const CString& host)
 {
+    if (host.IsEmpty())
+        return false;
+
     CStringA hostA(host);
-    char* pHost = hostA.GetBuffer();
-    unsigned long ulAddr = inet_addr(pHost);
-    if (ulAddr != INADDR_NONE && ulAddr != INADDR_ANY) {
-        struct in_addr antelope;
-        antelope.S_un.S_addr = ulAddr;
-        if (strcmp(inet_ntoa(antelope), pHost) == 0) {
-            return TRUE;
-        }
-    }
-    return FALSE;
+
+    IN_ADDR v4 = {};
+    IN6_ADDR v6 = {};
+
+    // IPv4 check
+    if (InetPtonA(AF_INET, hostA, &v4) == 1)
+        return true;
+
+    // IPv6 check
+    if (InetPtonA(AF_INET6, hostA, &v6) == 1)
+        return true;
+
+    return false;
 }
 
-void MSIP::ParseSIPURI(CString in, SIPURI* out)
+bool MSIP::ParseSIPURI(const CString& text, SIPURI& uri)
 {
-    //	tone_gen.toneslot = -1;
-    //	tone_gen = NULL;
+    uri = SIPURI();
 
-    // "WEwewew rewewe" <sip:qqweqwe@qwerer.com;rrrr=tttt;qweqwe=rrr?qweqwr=rqwrqwr>
-    // sip:qqweqwe@qwerer.com;rrrr=tttt;qweqwe=rrr?qweqwr=rqwrqwr
+    CString s = text;
+    s.Trim();
 
-    int start, end;
+    //---------------------------------------------------
+    // Display Name
+    //---------------------------------------------------
 
-    out->name.Empty();
-    out->user.Empty();
-    out->domain.Empty();
-    out->parameters.Empty();
-    out->commands.Empty();
-    if (in.Right(1) == _T(">")) {
-        in = in.Left(in.GetLength() - 1);
-    }
-    start = in.Find(_T("sip:"));
-    if (start > 0)
+    int lt = s.Find(L'<');
+    int gt = s.ReverseFind(L'>');
+
+    CString uriText;
+
+    if (lt >= 0 && gt > lt)
     {
-        out->name = in.Left(start);
-        out->name.Trim(_T(" \"<"));
-        if (!out->name.CompareNoCase(_T("unknown")))
+        uri.name = s.Left(lt);
+        uri.name.Trim();
+
+        if (uri.name.GetLength() >= 2 &&
+            uri.name[0] == '"' &&
+            uri.name[uri.name.GetLength() - 1] == '"')
         {
-            out->name = _T("");
+            uri.name = uri.name.Mid(1, uri.name.GetLength() - 2);
         }
+        if (uri.name.CompareNoCase(_T("unknown"))==0)
+        {
+            uri.name.Empty();
+        }
+        uriText = s.Mid(lt + 1, gt - lt - 1);
     }
-    if (start >= 0)
+    else
     {
-        start += 4;
+        uriText = s;
+    }
+
+    //---------------------------------------------------
+    // scheme
+    //---------------------------------------------------
+
+    if (uriText.Left(4).CompareNoCase(L"sip:") == 0)
+        uriText = uriText.Mid(4);
+
+    if (uriText.Left(5).CompareNoCase(L"sips:") == 0)
+        uriText = uriText.Mid(5);
+
+    //---------------------------------------------------
+    // suffix
+    //---------------------------------------------------
+
+    int semi = uriText.Find(L';');
+
+    if (semi >= 0)
+    {
+        uri.suffix = uriText.Mid(semi);
+        uriText = uriText.Left(semi);
     }
     else {
-        start = 0;
+        int q = uriText.Find(L'?');
+
+        if (q >= 0)
+        {
+            uri.suffix = uriText.Mid(q);
+            uriText = uriText.Left(q);
+        }
     }
-    end = in.Find(_T("@"), start);
-    if (end >= 0)
+
+    //---------------------------------------------------
+    // user / domain
+    //---------------------------------------------------
+
+    int at = uriText.Find(L'@');
+
+    if (at >= 0)
     {
-        out->user = in.Mid(start, end - start);
-        start = end + 1;
+        uri.user = uriText.Left(at);
+        uri.domain = uriText.Mid(at + 1);
     }
-    end = in.Find(_T(";"), start);
-    if (end >= 0) {
-        out->domain = in.Mid(start, end - start);
-        start = end;
-        out->parameters = in.Mid(start);
+    else
+    {
+        uri.domain = uriText;
     }
-    else {
-        end = in.Find(_T("?"), start);
-        if (end >= 0) {
-            out->domain = in.Mid(start, end - start);
-            start = end;
-            out->parameters = in.Mid(start);
-        }
-        else {
-            out->domain = in.Mid(start);
-            start = out->domain.Find(_T(","));
-            if (start >= 0) {
-                out->commands = out->domain.Mid(start);
-                out->domain = out->domain.Left(start);
-            }
-        }
-    }
+
+    return !uri.domain.IsEmpty();
 }
 
-CString MSIP::BuildSIPURI(const SIPURI* in)
+CString MSIP::BuildSIPURI(const SIPURI &uri)
 {
     CString res;
-    res.Format(_T("%s@%s"), in->user, in->domain);
-    if (!in->parameters.IsEmpty()) {
-        res.AppendFormat(_T(";%s"), in->parameters);
+    res.Format(_T("%s@%s"), uri.user, uri.domain);
+    if (!uri.suffix.IsEmpty()) {
+        res.Append(uri.suffix);
     }
-    res.Format(_T("<sip:%s>"), res);
-    if (!in->name.IsEmpty()) {
-        res.Format(_T("\"%s\" %s"), in->name, res);
+    CString tmp = res;
+    res.Format(_T("<sip:%s>"), tmp);
+    if (!uri.name.IsEmpty()) {
+        tmp = res;
+        res.Format(_T("\"%s\" %s"), uri.name, tmp);
     }
-    if (!in->commands.IsEmpty()) {
-        res.AppendFormat(_T(",%s"), in->commands);
+    return res;
+}
+
+CString MSIP::AddrToNumber(const CString &addr)
+{
+    CString res;
+    SIPURI sipuri;
+    MSIP::ParseSIPURI(addr, sipuri);
+    if (sipuri.user.IsEmpty()) {
+        res = sipuri.domain;
+    }
+    else {
+        res = sipuri.user;
     }
     return res;
 }
@@ -318,17 +372,36 @@ CString MSIP::PjToStr(const pj_str_t* str, BOOL utf)
 CString MSIP::Utf8DecodeUni(const char* str)
 {
     CString res;
-    if (str) {
-        int len = strlen(str) * 2;
-        wchar_t* buf = res.GetBuffer(len);
-        pj_ansi_to_unicode(str, -1, buf, len + 1);
-        res.ReleaseBuffer();
-    }
+
+    if (!str)
+        return res;
+
+    int len = MultiByteToWideChar(
+        CP_UTF8,
+        0,
+        str,
+        -1,
+        nullptr,
+        0);
+
+    if (len <= 0)
+        return res;
+
+    wchar_t* buf = res.GetBuffer(len);
+
+    MultiByteToWideChar(
+        CP_UTF8,
+        0,
+        str,
+        -1,
+        buf,
+        len);
+
+    res.ReleaseBuffer();
     return res;
 }
 
-
-CStringA MSIP::Utf8EncodeUni(CString& str)
+CStringA MSIP::Utf8EncodeUni(const CString& str)
 {
     CStringA res;
     char* msg = WideCharToPjStr(str);
@@ -337,7 +410,7 @@ CStringA MSIP::Utf8EncodeUni(CString& str)
     return res;
 }
 
-CStringA MSIP::UnicodeToAnsi(CString str)
+CStringA MSIP::UnicodeToAnsi(const CString& str)
 {
     CStringA res;
     int nCount = str.GetLength();
@@ -348,7 +421,7 @@ CStringA MSIP::UnicodeToAnsi(CString str)
     return res;
 }
 
-CString MSIP::AnsiToUnicode(CStringA str)
+CString MSIP::AnsiToUnicode(const CStringA& str)
 {
     CString res;
     int nCount = str.GetLength();
@@ -359,7 +432,7 @@ CString MSIP::AnsiToUnicode(CStringA str)
     return res;
 }
 
-CString MSIP::AnsiToWideChar(char* str)
+CString MSIP::AnsiToWideChar(const char* str)
 {
     CString res;
     int iNeeded = MultiByteToWideChar(CP_ACP, 0, str, -1, 0, 0);
@@ -369,39 +442,44 @@ CString MSIP::AnsiToWideChar(char* str)
     return res;
 }
 
-CStringA MSIP::StringToPjString(CString str)
+CStringA MSIP::StringToPjString(const CString& str)
 {
     CStringA res;
     int len = str.GetLength() * 4;
     char* buf = res.GetBuffer(len);
-    pj_unicode_to_ansi(str.GetBuffer(), -1, buf, len + 1);
+    pj_unicode_to_ansi(str.GetString(), -1, buf, len + 1);
     res.ReleaseBuffer();
     return res;
 }
 
-pj_str_t MSIP::StrToPjStr(CString str)
+pj_str_t MSIP::StrToPjStr(const CString& str)
 {
     // do not forget to free memory after call
     return pj_str(WideCharToPjStr(str));
 }
 
-char* MSIP::WideCharToPjStr(CString str)
+char* MSIP::WideCharToPjStr(const CString& str)
 {
     // do not forget to free memory after call
-    int len = str.GetLength() * 4;
-    char* buf = (char*)malloc(len + 1);
-    pj_unicode_to_ansi(str.GetBuffer(), -1, buf, len + 1);
+    int buf_size = str.GetLength() * 4 + 1;
+    char* buf = (char*)malloc(buf_size);
+    pj_unicode_to_ansi(str.GetString(), -1, buf, buf_size);
     return buf;
 }
 
-void MSIP::OpenURL(CString url)
+void MSIP::OpenURL(const CString& url, HWND hwnd)
 {
-    CString param;
-    param.Format(_T("url.dll,FileProtocolHandler %s"), url);
-    ShellExecute(NULL, NULL, _T("rundll32.exe"), param, NULL, SW_SHOWNORMAL);
+    ShellExecuteW(
+        hwnd,
+        L"open",
+        url,
+        nullptr,
+        nullptr,
+        SW_SHOWNORMAL
+    );
 }
 
-void MSIP::OpenFile(CString filename)
+void MSIP::OpenFile(const CString& filename)
 {
     ShellExecute(NULL, NULL, filename, NULL, NULL, SW_SHOWNORMAL);
 }
@@ -426,10 +504,12 @@ CString MSIP::GetDuration(int sec, bool zero)
     return duration;
 }
 
-bool MSIP::IsPSTNNnmber(CString number)
+bool MSIP::IsPSTNNnmber(const CString& number)
 {
     bool isDigits = true;
-    for (int i = 0; i < number.GetLength(); i++)
+    int len = number.GetLength();
+    if (len < 4) return false;
+    for (int i = 0; i < len; i++)
     {
         if ((number[i] > '9' || number[i] < '0') && number[i] != '*' && number[i] != '#' && number[i] != '.' && number[i] != '-' && number[i] != '(' && number[i] != ')' && number[i] != '/' && number[i] != ' ' && number[0] != '+')
         {
@@ -440,7 +520,29 @@ bool MSIP::IsPSTNNnmber(CString number)
     return isDigits;
 }
 
-bool MSIP::IniSectionExists(CString section, CString iniFile)
+int MSIP::GetNormalizedNumberOffset(const CString& number)
+{
+    int offset;
+    int len = number.GetLength();
+    if (len >= 8 && wcsncmp(number.GetString(), _T("+"), 1) == 0) {
+        offset = 1;
+    }
+    else if (len >= 9 && wcsncmp(number.GetString(), _T("00"), 2) == 0) {
+        offset = 2;
+    }
+    else if (len >= 10 && (wcsncmp(number.GetString(), _T("011"), 3) == 0 || wcsncmp(number.GetString(), _T("810"), 3) == 0)) {
+        offset = 3;
+    }
+    else if (len >= 8 && (wcsncmp(number.GetString(), _T("0"), 1) == 0 || wcsncmp(number.GetString(), _T("8"), 1) == 0)) {
+        offset = 1;
+    }
+    else {
+        offset = 0;
+    }
+    return offset;
+}
+
+bool MSIP::IniSectionExists(const CString& section, const CString& iniFile)
 {
     CString str;
     LPTSTR ptr = str.GetBuffer(3);
@@ -460,7 +562,7 @@ CString MSIP::Bin2String(CByteArray* ca)
     return res;
 }
 
-void MSIP::String2Bin(CString str, CByteArray* res)
+void MSIP::String2Bin(const CString& str, CByteArray* res)
 {
     res->RemoveAll();
     int k = str.GetLength();
@@ -468,7 +570,7 @@ void MSIP::String2Bin(CString str, CByteArray* res)
     for (int i = 0; i < str.GetLength(); i += 2) {
         rab = CStringA(str.Mid(i, 2));
         char* p = NULL;
-        unsigned long bin = strtoul(rab.GetBuffer(), &p, 16);
+        unsigned long bin = strtoul(rab.GetString(), &p, 16);
         res->Add(bin);
     }
 }
@@ -480,11 +582,12 @@ void MSIP::CommandLineToShell(CString cmd, CString& command, CString& params)
     params.Empty();
     int nArgs;
     LPWSTR* szArglist = CommandLineToArgvW(cmd, &nArgs);
-    if (NULL == szArglist) {
+    if (!szArglist) {
         AfxMessageBox(_T("Wrong command: ") + cmd);
+        return;
     }
-    else for (int i = 0; i < nArgs; i++) {
-        if (!i) {
+    for (int i = 0; i < nArgs; i++) {
+        if (i == 0) {
             command = szArglist[i];
         }
         else {
@@ -495,11 +598,132 @@ void MSIP::CommandLineToShell(CString cmd, CString& command, CString& params)
     LocalFree(szArglist);
 }
 
-void MSIP::RunCmd(CString cmdLine, CString addParams, bool noWait)
+bool MSIP::IsNat64(const sockaddr_in6* addr)
 {
-    CString str, command, params;
+    const BYTE prefix[] =
+    {
+        0x00, 0x64, 0xff, 0x9b,
+        0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00
+    };
+
+    return memcmp(addr->sin6_addr.s6_addr, prefix, 12) == 0;
+}
+
+void MSIP::PortKnock()
+{
+    if (accountSettings.portKnockerPorts.IsEmpty())
+        return;
+
+    CString host;
+
+    if (!accountSettings.portKnockerHost.IsEmpty())
+        host = accountSettings.portKnockerHost;
+    else
+        host = MSIP::RemovePort(get_account_server());
+
+    if (host.IsEmpty())
+        return;
+
+    CStringA hostA(host);
+
+    addrinfo hints = {};
+    hints.ai_family = AF_UNSPEC;       // IPv4 + IPv6
+    hints.ai_socktype = SOCK_DGRAM;
+    hints.ai_protocol = IPPROTO_UDP;
+
+    addrinfo* result = nullptr;
+
+    if (getaddrinfo(hostA, nullptr, &hints, &result) != 0 || !result)
+    {
+        return;
+    }
+
+    bool bHasIp4 = false;
+    for (addrinfo* ai = result; ai; ai = ai->ai_next)
+    {
+        if (ai->ai_family == AF_INET) {
+            bHasIp4 = true;
+            break;
+        }
+    }
+
+    const char buf[] = "knock";
+
+    int pos = 0;
+    CString strPort =
+        accountSettings.portKnockerPorts.Tokenize(_T(","), pos);
+
+    while (pos != -1)
+    {
+        strPort.Trim();
+
+        if (!strPort.IsEmpty())
+        {
+            int port = StrToInt(strPort);
+
+            if (port > 0 && port <= 65535)
+            {
+                for (addrinfo* ai = result; ai; ai = ai->ai_next)
+                {
+                    SOCKET s = socket(ai->ai_family, ai->ai_socktype, ai->ai_protocol);
+
+                    if (s == INVALID_SOCKET)
+                        continue;
+
+                    if (ai->ai_family == AF_INET)
+                    {
+                        sockaddr_in addr = *(sockaddr_in*)ai->ai_addr;
+                        addr.sin_port = htons((u_short)port);
+
+                        int res = sendto(
+                            s,
+                            buf,
+                            (int)sizeof(buf),
+                            0,
+                            (sockaddr*)&addr,
+                            sizeof(addr));
+                        res++;
+                    }
+                    else if (ai->ai_family == AF_INET6)
+                    {
+                        sockaddr_in6 addr = *(sockaddr_in6*)ai->ai_addr;
+                        
+                        if (bHasIp4 && MSIP::IsNat64(&addr))
+                            continue;
+
+                        addr.sin6_port = htons((u_short)port);
+
+                        int res = sendto(
+                            s,
+                            buf,
+                            (int)sizeof(buf),
+                            0,
+                            (sockaddr*)&addr,
+                            sizeof(addr));
+                        res++;
+                    }
+
+                    closesocket(s);
+                }
+
+                Sleep(200);
+            }
+        }
+
+        strPort =
+            accountSettings.portKnockerPorts.Tokenize(_T(","), pos);
+    }
+
+    freeaddrinfo(result);
+}
+
+void MSIP::RunCmdCOM(const CString& cmdLine, const CString& addParams, bool noWait)
+{
+    CString command, params;
     //if (cmdLine.Find('"') == -1) {
-    //	cmdLine.Format(_T("\"%s\""), cmdLine);
+    //CString tmp = cmdLine;
+    //cmdLine.Format(_T("\"%s\""), tmp);
     //}
     CommandLineToShell(cmdLine, command, params);
     params.AppendFormat(_T(" %s"), addParams);
@@ -522,76 +746,66 @@ void MSIP::RunCmd(CString cmdLine, CString addParams, bool noWait)
     CloseHandle(ShExecInfo.hProcess);
 }
 
-void MSIP::PortKnock()
+bool MSIP::IsConnectedToNetworkCOM(bool bCheckInternet)
 {
-    if (!accountSettings.portKnockerPorts.IsEmpty()) {
-        CString host;
-        CString ip;
-        if (!accountSettings.portKnockerHost.IsEmpty()) {
-            host = accountSettings.portKnockerHost;
-        }
-        else {
-            host = MSIP::RemovePort(get_account_server());
-        }
-        if (!host.IsEmpty()) {
-            AfxSocketInit();
-            if (MSIP::IsIP(host)) {
-                ip = host;
-            }
-            else {
-                hostent* he = gethostbyname(CStringA(host));
-                if (he) {
-                    ip = inet_ntoa(*((struct in_addr*)he->h_addr_list[0]));
-                }
-            }
-            CSocket udpSocket;
-            if (!ip.IsEmpty() && udpSocket.Create(0, SOCK_DGRAM, 0)) {
-                int pos = 0;
-                CString strPort = accountSettings.portKnockerPorts.Tokenize(_T(","), pos);
-                while (pos != -1) {
-                    strPort.Trim();
-                    if (!strPort.IsEmpty()) {
-                        int port = StrToInt(strPort);
-                        if (port > 0 && port <= 65535) {
-                            char buf[6] = "knock";
-                            udpSocket.SendToEx(buf, sizeof(buf), port, ip);
-                            Sleep(200);
-                        }
-                    }
-                    strPort = accountSettings.portKnockerPorts.Tokenize(_T(","), pos);
-                }
-                udpSocket.Close();
-            }
-        }
-    }
+    INetworkListManager* pNetworkListManager = nullptr;
+
+    HRESULT hr = CoCreateInstance(
+        CLSID_NetworkListManager,
+        NULL,
+        CLSCTX_ALL,
+        __uuidof(INetworkListManager),
+        (LPVOID*)&pNetworkListManager);
+
+    if (FAILED(hr) || !pNetworkListManager)
+        return false;
+
+    VARIANT_BOOL isConnected = VARIANT_FALSE;
+
+    if (bCheckInternet)
+        hr = pNetworkListManager->get_IsConnectedToInternet(&isConnected);
+    else
+        hr = pNetworkListManager->get_IsConnected(&isConnected);
+
+    pNetworkListManager->Release();
+
+    return SUCCEEDED(hr) && isConnected == VARIANT_TRUE;
 }
 
-bool MSIP::IsConnectedToNetwork(bool checkInternet)
+MIB_IPFORWARD_ROW2 oldRoute = {};
+SOCKADDR_INET oldSource = {};
+bool MSIP::IsNetworkChanged()
 {
-    HRESULT hr = S_FALSE;
-    try {
-        INetworkListManager* pNetworkListManager;
-        hr = CoCreateInstance(CLSID_NetworkListManager, NULL, CLSCTX_ALL, __uuidof(INetworkListManager), (LPVOID*)&pNetworkListManager);
-        if (SUCCEEDED(hr)) {
-            VARIANT_BOOL isConnected = VARIANT_FALSE;
-            if (checkInternet) {
-                hr = pNetworkListManager->get_IsConnectedToInternet(&isConnected);
-            }
-            else {
-                hr = pNetworkListManager->get_IsConnected(&isConnected);
-            }
-            if (SUCCEEDED(hr)) {
-                if (isConnected == VARIANT_TRUE) {
-                    return true;
-                }
-            }
-            pNetworkListManager->Release();
-        }
+    CString host = MSIP::RemovePort(get_account_server());
+    if (host.IsEmpty() || !MSIP::IsIP(host)) {
+        host = _T("8.8.8.8");
     }
-    catch (...)
-    {
+    SOCKADDR_INET dst = {};
+    dst.si_family = AF_INET;
+    InetPton(AF_INET, host, &dst.Ipv4.sin_addr);
+    MIB_IPFORWARD_ROW2 route = {};
+    SOCKADDR_INET source = {};
+    DWORD err = GetBestRoute2(
+        NULL,
+        0,
+        NULL,
+        &dst,
+        0,
+        &route,
+        &source);
+    if (err != NO_ERROR) {
+        return false;
     }
-    return false;
+    bool changed =
+        oldRoute.InterfaceLuid.Value != route.InterfaceLuid.Value ||
+        memcmp(&oldRoute.NextHop, &route.NextHop, sizeof(SOCKADDR_INET)) != 0 ||
+        memcmp(&oldSource, &source, sizeof(SOCKADDR_INET)) != 0;
+    if (changed) {
+        oldRoute.InterfaceLuid = route.InterfaceLuid;
+        memcpy(&oldRoute.NextHop, &route.NextHop, sizeof(SOCKADDR_INET));
+        memcpy(&oldSource, &source, sizeof(SOCKADDR_INET));
+    }
+    return changed;
 }
 
 CString MSIP::FormatDateTime(CTime* pTime, CTime* pTimeNow)
@@ -639,3 +853,43 @@ CString MSIP::GetSID() {
     }
     return res;
 }
+
+CString MSIP::MakeFilenameFromString(const CString& str)
+{
+    CString res = str;
+    res.Trim();
+    res.MakeLower();
+    while (res.Replace(_T("  "), _T(" ")));
+    res.Replace(' ', '-');
+    return res;
+}
+
+int MSIP::CheckRegistryValue(HKEY root, const CString& path)
+{
+    HKEY hKey;
+    LONG status;
+
+    status = RegOpenKeyExW(root, path, 0, KEY_READ | KEY_WOW64_64KEY, &hKey);
+    if (status != ERROR_SUCCESS)
+        return 1;
+
+    wchar_t value[32];
+    DWORD size = sizeof(value);
+    if (RegQueryValueExW(hKey, L"Value", NULL, NULL, (LPBYTE)value, &size) != ERROR_SUCCESS)
+    {
+        RegCloseKey(hKey);
+        return 1;
+    }
+    RegCloseKey(hKey);
+
+    return (_wcsicmp(value, L"Deny") != 0);
+}
+
+int MSIP::IsCameraAccessAllowed()
+{
+    CString path = L"Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam";
+    return CheckRegistryValue(HKEY_LOCAL_MACHINE, path)
+        && CheckRegistryValue(HKEY_CURRENT_USER, path)
+        && CheckRegistryValue(HKEY_CURRENT_USER, path + L"\\NonPackaged");
+}
+

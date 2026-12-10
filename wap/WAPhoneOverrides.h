@@ -9,6 +9,13 @@
 #undef _GLOBAL_MENU_WEBSITE
 #define _GLOBAL_MENU_WEBSITE "https://github.com/wasc1/WAPhone"
 
+// Pagina de downloads (aberta em erros de video/driver) e de problemas.
+#undef _GLOBAL_MENU_DOWNLOADS
+#define _GLOBAL_MENU_DOWNLOADS "https://github.com/wasc1/WAPhone/releases"
+
+#undef _GLOBAL_MENU_ISSUES
+#define _GLOBAL_MENU_ISSUES "https://github.com/wasc1/WAPhone/issues"
+
 #undef _GLOBAL_MENU_HELP
 #define _GLOBAL_MENU_HELP ""
 

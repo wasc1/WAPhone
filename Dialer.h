@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -63,8 +63,6 @@ class Dialer :
 	HICON m_hIconMutedOutput;
 	HICON m_hIconMuteInput;
 	HICON m_hIconMutedInput;
-	BOOL muteOutput;
-	BOOL muteInput;
 	CStatic m_ButtonMinusInput;
 	CStatic m_ButtonMinusOutput;
 	CStatic m_ButtonPlusInput;
@@ -75,6 +73,8 @@ class Dialer :
 	BOOL delayedDTMF;
 
 public:
+    BOOL muteOutput;
+    BOOL muteInput;
 
 	CButtonBottom m_ButtonDND;
 	CButtonBottom m_ButtonFWD;
@@ -86,6 +86,8 @@ public:
 	CButtonEx m_ButtonCall;
 	//CMFCButton m_ButtonCall;
 	CButtonEx m_ButtonEnd;
+    CButton m_ButtonHold;
+    CButton m_ButtonTransfer;
 
 	bool m_isButtonVoicemailVisible;
 	bool m_hasVoicemail;
@@ -102,7 +104,7 @@ public:
 	~Dialer();
 	enum { IDD = IDD_DIALER };
 	void TabFocusSet() override {};
-	bool GotoTab(int i, CTabCtrl* tab) { return false; };
+	bool GotoTab(int i) { return false; };
 	void ProcessCommand(CString str) override {};
 
 	void SetName(CString str = _T(""));
@@ -125,6 +127,62 @@ public:
 	void SetCheckREC(bool checked);
 	void EnableButtonCONF(bool enabled);
 
+    void RebuildButtons(bool init = false);
+
+    void RebuildShortcutsRestart();
+    void RebuildShortcuts(bool init = false);
+    void PresenceSubscribe();
+    void PresenceReset();
+    void PresenceReceived(CString* buddyNumber, int image, bool ringing, bool fromUsersDirectory = false);
+
+    void MuteOutput(bool state = true);
+    void MuteInput(bool state = true);
+    void RefreshLevels();
+
+    afx_msg void OnBnClickedPlusInput();
+    afx_msg void OnBnClickedMinusInput();
+    afx_msg void OnBnClickedPlusOutput();
+    afx_msg void OnBnClickedMinusOutput();
+    afx_msg void OnBnClickedMuteOutput();
+    afx_msg void OnBnClickedMuteInput();
+
+    afx_msg void OnBnClickedDND();
+    afx_msg void OnBnClickedFWD();
+    afx_msg void OnBnClickedAA();
+    afx_msg void OnBnClickedAC();
+    afx_msg void OnBnClickedConf();
+    afx_msg void OnBnClickedRec();
+    afx_msg void OnBnClickedVoicemail();
+
+    afx_msg void OnBnClickedCall();
+    afx_msg void OnBnClickedDTMF();
+#ifdef _GLOBAL_VIDEO
+    afx_msg void OnBnClickedVideoCall();
+#endif
+    afx_msg void OnBnClickedMessage();
+    afx_msg void OnBnClickedHold();
+    afx_msg void OnBnClickedTransfer();
+    afx_msg void OnBnClickedEnd();
+    afx_msg void OnCbnEditchangeComboAddr();
+    afx_msg void OnCbnSelchangeComboAddr();
+
+    afx_msg void OnBnClickedKey1();
+    afx_msg void OnBnClickedKey2();
+    afx_msg void OnBnClickedKey3();
+    afx_msg void OnBnClickedKey4();
+    afx_msg void OnBnClickedKey5();
+    afx_msg void OnBnClickedKey6();
+    afx_msg void OnBnClickedKey7();
+    afx_msg void OnBnClickedKey8();
+    afx_msg void OnBnClickedKey9();
+    afx_msg void OnBnClickedKeyStar();
+    afx_msg void OnBnClickedKey0();
+    afx_msg void OnBnClickedKeyGrate();
+    afx_msg void OnBnClickedKeyPlus();
+    afx_msg void OnBnClickedClear();
+    afx_msg void OnBnClickedRedial();
+    afx_msg void OnBnClickedDelete();
+
 protected:
 	CToolTipCtrl m_ToolTip;
 	HCURSOR m_hCursorHand;
@@ -137,69 +195,16 @@ protected:
 	virtual void PostNcDestroy();
 	BOOL OnSetCursor(CWnd* pWnd, UINT nHitTest, UINT message);
 	DECLARE_MESSAGE_MAP()
-
-public:
 	afx_msg HBRUSH OnCtlColor(CDC* pDC, CWnd *pWnd, UINT nCtlColor);
 	afx_msg void OnBnClickedOk();
 	afx_msg void OnBnClickedCancel();
-	afx_msg void OnBnClickedDND(); 
-	afx_msg void OnBnClickedFWD(); 
-	afx_msg void OnBnClickedAA();
-	afx_msg void OnBnClickedAC();
-	afx_msg void OnBnClickedConf();
-	afx_msg void OnBnClickedRec();
-	afx_msg void OnBnClickedVoicemail();
-
-	afx_msg void OnBnClickedCall();
-	afx_msg void OnBnClickedDTMF();
-#ifdef _GLOBAL_VIDEO
-	afx_msg void OnBnClickedVideoCall();
-#endif
-	afx_msg void OnBnClickedMessage();
-	afx_msg void OnBnClickedHold();
-	afx_msg void OnBnClickedTransfer();
-	afx_msg void OnBnClickedEnd();
-	afx_msg void OnCbnEditchangeComboAddr();
-	afx_msg void OnCbnSelchangeComboAddr();
-
-	afx_msg void OnBnClickedPlusInput();
-	afx_msg void OnBnClickedMinusInput();
-	afx_msg void OnBnClickedPlusOutput();
-	afx_msg void OnBnClickedMinusOutput();
-
-	afx_msg void OnBnClickedMuteOutput();
-	afx_msg void OnBnClickedMuteInput();
-	afx_msg void OnBnClickedKey1();
-	afx_msg void OnBnClickedKey2();
-	afx_msg void OnBnClickedKey3();
-	afx_msg void OnBnClickedKey4();
-	afx_msg void OnBnClickedKey5();
-	afx_msg void OnBnClickedKey6();
-	afx_msg void OnBnClickedKey7();
-	afx_msg void OnBnClickedKey8();
-	afx_msg void OnBnClickedKey9();
-	afx_msg void OnBnClickedKeyStar();
-	afx_msg void OnBnClickedKey0();
-	afx_msg void OnBnClickedKeyGrate();
-	afx_msg void OnBnClickedKeyPlus();
-	afx_msg void OnBnClickedClear();
-	afx_msg void OnBnClickedRedial();
-	afx_msg void OnBnClickedDelete();
 	afx_msg void OnRButtonUp( UINT nFlags, CPoint pt );
 	afx_msg void OnLButtonUp( UINT nFlags, CPoint pt );
 	afx_msg void OnMouseMove(UINT nFlags, CPoint pt );
 	afx_msg void OnHScroll( UINT, UINT, CScrollBar* );
-	void MuteOutput(bool state = true);
-	void MuteInput(bool state = true);
 	virtual BOOL PreTranslateMessage(MSG* pMsg);
 	afx_msg void OnTimer (UINT_PTR TimerVal);
 	CList<CButton*> shortcutButtons;
-	void RebuildShortcutsRestart();
-	void RebuildShortcuts(bool init = false);
-	void PresenceSubscribe();
-	void PresenceReset();
-	void PresenceReceived(CString* buddyNumber, int image, bool ringing, bool fromUsersDirectory = false);
 	void OnTimerShortcutsBlink();
 	afx_msg void OnBnClickedShortcut(UINT nID);
-	void RebuildButtons(bool init = false);
 };

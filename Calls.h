@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -22,53 +22,61 @@
 #include "global.h"
 #include "BaseDialog.h"
 #include "CListCtrl_SortItemsEx.h"
-#include "CSVFile.h"
-#include "Markup.h"
+#include "service/CallsService.h"
 
 class Calls :
 	public CBaseDialog
 {
 public:
-	Calls(CWnd* pParent = NULL);	// standard constructor
-	~Calls();
-	enum { IDD = IDD_CALLS };
-	void TabFocusSet() override {};
-	bool GotoTab(int i, CTabCtrl* tab) { return false; };
-	void ProcessCommand(CString str) override {};
+    Calls(CWnd* pParent = NULL);	// standard constructor
+    ~Calls();
+    enum { IDD = IDD_CALLS };
 
-	CListCtrl_SortItemsEx m_SortItemsExListCtrl;
-
-	int Get(CString id);
-	void Add(pj_str_t id, CString number, CString name, int type, call_user_data *user_data);
-	void SetName(pj_str_t id, CString name);
-	void SetDuration(pj_str_t id, int sec, int total);
-	void SetInfo(pj_str_t id, CString str);
-	void Delete(int i);
-	void DeleteAll();
-	void UpdateCallButton();
-
-	void CallsLoad();
-	void CallsClear();
-	CString FormatTime(int time, CTime *pTimeNow = NULL);
-	void ReloadTime();
-	bool isFiltered(Call *pCall = NULL);
-	void filterReset();
-
-	void OnCreated();
+    void TabFocusSet() override {};
+    bool GotoTab(int i) { return false; };
+    void ProcessCommand(CString str) override {};
+    
+    void OnCreated();
+    void Add(pj_str_t id, CString address, CString name, CString commands, int type, call_user_data* user_data);
+    void DeleteAll();
+    void SetName(pj_str_t id, CString name);
+    void SetDuration(pj_str_t id, int sec, int total);
+    void SetInfo(pj_str_t id, CString info);
+    void Export(bool bFilter = false);
 
 private:
+
+    void CallsClear();
+	void CallsLoad();
+
+private:
+    static constexpr auto DatabaseAccessTitle =
+        L"Database Access Error";
+
+    static constexpr auto DatabaseWriteTitle =
+        L"Database Write Error";
+
+    CallsService* m_callsService = nullptr;
+    CListCtrl_SortItemsEx m_list;
 	CImageList* imageList;
-	int lastDay;
-	int lastKey;
-	void CallSave(Call *pCall);
-	void CallDecode(CString str, Call *pCall);
-	CString CallEncode(Call *pCall);
-	void Insert(Call *pCall, int pos = 0);
+	int m_nLastDay;
+    int FindListItem(int id);
+	void AddListItem(std::unique_ptr<Call> call, int pos = 0);
 	void MessageDlgOpen(BOOL isCall = FALSE, BOOL hasVideo = FALSE);
 	void DefaultItemAction(int i);
-	int GetNextKey(bool noInc = false);
-	void SaveKey();
-
+    CString FormatTime(int time, CTime* pTimeNow = NULL);
+    void ReloadTime();
+    bool IsFiltered(const Call& call);
+    void FilterReset();
+    void OnLoadCallError();
+    void OnAddCallError();
+    void OnUpdateCallError();
+    void OnImportHistoryError();
+    void OnExportHistoryError();
+    void OnDeleteCallError();
+    void OnDeleteCallsError();
+    void OnDeleteAllCallsError();
+    void OnLoadHistoryError();
 protected:
 	virtual BOOL OnInitDialog();
 	afx_msg void OnTimer(UINT_PTR TimerVal);
@@ -85,6 +93,7 @@ public:
 	afx_msg void OnMenuCopy();
 	afx_msg void OnMenuDelete(); 
 	afx_msg void OnMenuExport();
+	afx_msg void OnMenuImport();
 	afx_msg LRESULT OnContextMenu(WPARAM wParam,LPARAM lParam);
 	afx_msg void OnNMDblclkCalls(NMHDR *pNMHDR, LRESULT *pResult);
 	afx_msg void OnEndtrack(NMHDR* pNMHDR, LRESULT* pResult);

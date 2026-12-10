@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -16,47 +16,49 @@
  * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
  */
 
-#include "StdAfx.h"   
+#include "stdafx.h"
 #include "ButtonEx.h"   
 #include "wap/WAPhoneTheme.h" // WAPHONE
 
-// CButtonEx   
+ // CButtonEx   
 IMPLEMENT_DYNAMIC(CButtonEx, CMFCButton)
-CButtonEx::CButtonEx()   
-{   
-	m_nFlatStyle = CMFCButton::BUTTONSTYLE_NOBORDERS;
-	m_bTransparent = false;
-	m_bDrawFocus = FALSE;
-	m_FaceColor = WAPhoneTheme::Accent();
-	m_TextColor = WAPhoneTheme::AccentText();
-}
-   
-CButtonEx::~CButtonEx()   
-{   
+CButtonEx::CButtonEx()
+{
+    m_nFlatStyle = CMFCButton::BUTTONSTYLE_NOBORDERS;
+    m_bTransparent = false;
+    m_bDrawFocus = FALSE;
+    m_FaceColor = WAPhoneTheme::Accent();
+    m_TextColor = WAPhoneTheme::AccentText();
 }
 
-BEGIN_MESSAGE_MAP(CButtonEx, CMFCButton)   
+CButtonEx::~CButtonEx()
+{
+}
+
+BEGIN_MESSAGE_MAP(CButtonEx, CMFCButton)
     //{{AFX_MSG_MAP(CButtonEx)
-	ON_WM_MOUSEMOVE()
+    ON_WM_MOUSEMOVE()
     //}}AFX_MSG_MAP
 END_MESSAGE_MAP()
 
 void CButtonEx::OnMouseMove(UINT nFlags, CPoint point)
 {
-	CButton::OnMouseMove(nFlags, point);
+    CButton::OnMouseMove(nFlags, point);
 }
 
 BOOL CButtonEx::EnableWindow(BOOL bEnable)
 {
-	if (bEnable) {
-		m_FaceColor = WAPhoneTheme::Accent();
-		m_TextColor = WAPhoneTheme::AccentText();
-		SetTextColor(m_TextColor);
-		SetFaceColor(m_FaceColor, true);
-	}
-	else {
-		SetTextColor(WAPhoneTheme::DisabledText());
-		SetFaceColor(WAPhoneTheme::DisabledSurface(), true);
-	}
-	return CMFCButton::EnableWindow(bEnable);
+    if (bEnable) {
+        m_FaceColor = WAPhoneTheme::Accent();
+        m_TextColor = WAPhoneTheme::AccentText();
+        SetTextColor(m_TextColor);
+        SetFaceColor(m_FaceColor, FALSE);
+        Invalidate();
+    }
+    else {
+        SetTextColor(WAPhoneTheme::DisabledText());
+        SetFaceColor(WAPhoneTheme::DisabledSurface(), FALSE);
+        Invalidate();
+    }
+    return CMFCButton::EnableWindow(bEnable);
 }

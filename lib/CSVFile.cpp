@@ -1,10 +1,16 @@
-#include "StdAfx.h"
+#include "stdafx.h"
 
 #include "CSVFile.h"
 
 CCSVFile::CCSVFile():
 	CStdioFileEx()
 {
+}
+
+CCSVFile::~CCSVFile()
+{
+    if (this->m_hFile != hFileNull)
+        Close();
 }
 
 bool CCSVFile::ReadData(CStringArray &arr)

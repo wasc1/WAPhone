@@ -1,12 +1,13 @@
 #pragma once
 
-#include "stdafx.h"
+#include <afxcmn.h>
 
 class CLevelsSliderCtrl : public CSliderCtrl
 {
 public:
 	CLevelsSliderCtrl(){IsActive = false;};
-	bool IsActive;
+	bool IsActive = false;
+	bool IsDark = false;
 
 protected:
 	DECLARE_MESSAGE_MAP()

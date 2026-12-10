@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 #include "stdafx.h"
 #include "microsip.h"
 #include "AAOptionsDlg.h"
-#include "mainDlg.h"
+#include "MainDlg.h"
 #include "langpack.h"
 #include "settings.h"
 
@@ -35,9 +35,9 @@ _T("All Calls"),
 };
 
 AAOptionsDlg::AAOptionsDlg(CWnd* pParent /*=NULL*/)
-	: CDialog(AAOptionsDlg::IDD, pParent)
+    : CThemeDialog(AAOptionsDlg::IDD, pParent)
 {
-	Create (IDD, pParent);
+    Create(IDD, pParent);
 }
 
 AAOptionsDlg::~AAOptionsDlg()
@@ -46,83 +46,89 @@ AAOptionsDlg::~AAOptionsDlg()
 
 int AAOptionsDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
-	if (langPack.rtl) {
-		ModifyStyleEx(0,WS_EX_LAYOUTRTL);
-	}
-	POINT p;
-	if (GetCursorPos(&p)) {
-		SetWindowPos(NULL, p.x-250, p.y+10, 0, 0, SWP_NOZORDER| SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOZORDER);
-	}
-	return 0;
+    if (langPack.rtl) {
+        ModifyStyleEx(0, WS_EX_LAYOUTRTL);
+    }
+    POINT p;
+    if (GetCursorPos(&p)) {
+        SetWindowPos(NULL, p.x - 250, p.y + 10, 0, 0, SWP_NOZORDER | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_NOZORDER);
+    }
+    return 0;
 }
 
 BOOL AAOptionsDlg::OnInitDialog()
 {
-	CDialog::OnInitDialog();
-	TranslateDialog(this->m_hWnd);
-	CString str;
-	str.Format(_T("%d"), accountSettings.autoAnswerDelay);
-	GetDlgItem(IDC_AA_OPTIONS_DELAY)->SetWindowText(str);
-	GetDlgItem(IDC_AA_OPTIONS_NUMBER)->SetWindowText(accountSettings.autoAnswerNumber);
-	CComboBox *combobox;
-	combobox= (CComboBox*)GetDlgItem(IDC_AA_OPTIONS_CALLS);
-	int n = sizeof(callsItems)/sizeof(callsItems[0]);
-	bool found = false;
-	for (int i=0;i<n;i++) {
-		combobox->AddString(Translate(callsValues[i].GetBuffer()));
-		if (accountSettings.autoAnswerCalls==callsItems[i]) {
-			combobox->SetCurSel(i);
-			found = true;
-		}
-	}
-	if (!found)  {
-		combobox->SetCurSel(0);
-	}
-	return TRUE;
+    m_bAllowDark = true;
+    CThemeDialog::OnInitDialog();
+    TranslateDialog(this->m_hWnd);
+    CString str;
+    str.Format(_T("%d"), accountSettings.autoAnswerDelay);
+    GetDlgItem(IDC_AA_OPTIONS_DELAY)->SetWindowText(str);
+    GetDlgItem(IDC_AA_OPTIONS_NUMBER)->SetWindowText(accountSettings.autoAnswerNumber);
+    CComboBox* combobox;
+    combobox = (CComboBox*)GetDlgItem(IDC_AA_OPTIONS_CALLS);
+    int n = sizeof(callsItems) / sizeof(callsItems[0]);
+    bool found = false;
+    for (int i = 0; i < n; i++) {
+        combobox->AddString(Translate(callsValues[i]));
+        if (accountSettings.autoAnswerCalls == callsItems[i]) {
+            combobox->SetCurSel(i);
+            found = true;
+        }
+    }
+    if (!found) {
+        combobox->SetCurSel(0);
+    }
+    return TRUE;
 }
 
 void AAOptionsDlg::OnDestroy()
 {
-	mainDlg->settingsDlg->aaOptionsDlg = NULL;
-	CDialog::OnDestroy();
+    if (mainDlg->settingsDlg->aaOptionsDlg == this) {
+        mainDlg->settingsDlg->aaOptionsDlg = nullptr;
+    }
+    CThemeDialog::OnDestroy();
 }
 
 void AAOptionsDlg::PostNcDestroy()
 {
-	CDialog::PostNcDestroy();
-	delete this;
+    if (mainDlg->settingsDlg->aaOptionsDlg == this) {
+        mainDlg->settingsDlg->aaOptionsDlg = nullptr;
+    }
+    CThemeDialog::PostNcDestroy();
+    delete this;
 }
 
-BEGIN_MESSAGE_MAP(AAOptionsDlg, CDialog)
-	ON_WM_CREATE()
-	ON_WM_CLOSE()
-	ON_WM_DESTROY()
-	ON_BN_CLICKED(IDOK, &AAOptionsDlg::OnBnClickedOk)
-	ON_BN_CLICKED(IDCANCEL, &AAOptionsDlg::OnBnClickedCancel)
+BEGIN_MESSAGE_MAP(AAOptionsDlg, CThemeDialog)
+    ON_WM_CREATE()
+    ON_WM_CLOSE()
+    ON_WM_DESTROY()
+    ON_BN_CLICKED(IDOK, &AAOptionsDlg::OnBnClickedOk)
+    ON_BN_CLICKED(IDCANCEL, &AAOptionsDlg::OnBnClickedCancel)
 END_MESSAGE_MAP()
 
 
-void AAOptionsDlg::OnClose() 
+void AAOptionsDlg::OnClose()
 {
-	DestroyWindow();
+    DestroyWindow();
 }
 
 void AAOptionsDlg::OnBnClickedOk()
 {
-	CString str;
-	GetDlgItem(IDC_AA_OPTIONS_DELAY)->GetWindowText(str);
-	accountSettings.autoAnswerDelay = _wtoi(str);
-	GetDlgItem(IDC_AA_OPTIONS_NUMBER)->GetWindowText(accountSettings.autoAnswerNumber);
-	accountSettings.autoAnswerNumber.Trim();
-	CComboBox *combobox;
-	combobox= (CComboBox*)GetDlgItem(IDC_AA_OPTIONS_CALLS);
-	accountSettings.autoAnswerCalls = callsItems[combobox->GetCurSel()];
-	accountSettings.SettingsSave();
-	OnClose();
+    CString str;
+    GetDlgItem(IDC_AA_OPTIONS_DELAY)->GetWindowText(str);
+    accountSettings.autoAnswerDelay = _wtoi(str);
+    GetDlgItem(IDC_AA_OPTIONS_NUMBER)->GetWindowText(accountSettings.autoAnswerNumber);
+    accountSettings.autoAnswerNumber.Trim();
+    CComboBox* combobox;
+    combobox = (CComboBox*)GetDlgItem(IDC_AA_OPTIONS_CALLS);
+    accountSettings.autoAnswerCalls = callsItems[combobox->GetCurSel()];
+    accountSettings.SettingsSave();
+    OnClose();
 }
 
 void AAOptionsDlg::OnBnClickedCancel()
 {
-	OnClose();
+    OnClose();
 }
 

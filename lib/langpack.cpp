@@ -154,7 +154,6 @@ int LoadLangPack(const TCHAR *szLangPack)
 	LCID langID;
 	UINT fileCp = CP_ACP;
 
-	lstrcpy(langPack.filename,szLangPack);
 	fp = _tfopen(szLangPack,_T("rt"));
 	if(fp==NULL) return 1;
 	fgets(line,sizeof(line),fp);
@@ -365,8 +364,8 @@ void LoadLangPackModule(void)
 	GetModuleFileName(GetModuleHandle(NULL),szSearch,MAX_PATH);
 	str2 = _tcsrchr(szSearch, '\\');
 	if (str2) *str2 = 0; else str2 = szSearch;
-	_tcscpy(str2 + 1, _T("langpack_pt-BR.txt")); // WAPHONE: pt-BR como idioma padrao
-	_tcscpy(szLangPack, szSearch);
+	_tcscpy(szLangPack, szSearch); // WAPHONE: pt-BR como idioma padrao
+	_tcscat(szLangPack, _T("\\langpack_pt-BR.txt"));
 	if (LoadLangPack(szLangPack) == 0) {
 		return;
 	}

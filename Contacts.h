@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -23,6 +23,7 @@
 #include "AddDlg.h"
 #include "BaseDialog.h"
 #include "CListCtrl_SortItemsEx.h"
+#include "Service/ContactsService.h"
 
 class Contacts :
 	public CBaseDialog
@@ -32,16 +33,15 @@ public:
 	~Contacts();
 	enum { IDD = IDD_CONTACTS };
 	void TabFocusSet() override {};
-	bool GotoTab(int i, CTabCtrl* tab) { return false; };
+	bool GotoTab(int i) { return false; };
 	void ProcessCommand(CString str) override {};
 
-	CListCtrl_SortItemsEx m_SortItemsExListCtrl;
+	CListCtrl_SortItemsEx m_list;
 
 	AddDlg* addDlg;
 
 	CList<Contact*> contacts;
 
-	bool ContactPrepare(Contact* contact);
 	void ContactCreate(CListCtrl* list, Contact* pContact, bool subscribe = true);
 	void ListAppend(CListCtrl* list, Contact* contact, bool subscribe = true);
 	bool ContactUpdate(CListCtrl* list, int i, Contact* contact, Contact* newContact, CStringList* fields);
@@ -51,16 +51,15 @@ public:
 	void ContactDelete(int i);
 	void ContactDeleteRaw(Contact* contact);
 	void ContactsSave();
+    void ContactsClear();
 	void ContactsLoad();
-	bool isFiltered(Contact *pContact = NULL);
-	void filterReset();
 
 	void SetCanditates();
 	int DeleteCanditates();
 
 	void UpdateCallButton();
 	Contact* FindContact(CString number, bool subscribed = false);
-	CString GetNameByNumber(CString number);
+	CString GetNameByNumber(const CString& number);
 	void PresenceSubsribeOne(Contact *pContact);
 	void PresenceUnsubsribeOne(Contact *pContact);
 	void PresenceSubscribe();
@@ -69,8 +68,15 @@ public:
 	void OnTimerContactsBlink();
 	void OnCreated();
 	bool Import(CString filename, CArray<ContactWithFields*> &contacts, bool directory = false);
-
+    void Export(bool bFilter = false);
+    ContactsService* GetContactsService();
 private:
+    ContactsService* m_contactsService = nullptr;
+    bool IsFiltered();
+    bool IsFiltered(const  Contact& contact);
+    void FilterReset();
+
+    CString GetNameAltByNumber(const CString& numberRemote, const CString& numberLocal, const CString& name);
 	void ContactDecode(CString str, Contact &contact);
 	void MessageDlgOpen(BOOL isCall = FALSE, BOOL hasVideo = FALSE, BYTE index = 0);
 	void DefaultItemAction(int i);
@@ -95,8 +101,8 @@ public:
 	afx_msg void OnMenuEdit(); 
 	afx_msg void OnMenuCopy(); 
 	afx_msg void OnMenuDelete(); 
-	afx_msg void OnMenuImport();
 	afx_msg void OnMenuExport();
+	afx_msg void OnMenuImport();	
 	afx_msg LRESULT OnContextMenu(WPARAM wParam,LPARAM lParam);
 	afx_msg void OnNMDblclkContacts(NMHDR *pNMHDR, LRESULT *pResult);
 	afx_msg void OnEndtrack(NMHDR* pNMHDR, LRESULT* pResult);

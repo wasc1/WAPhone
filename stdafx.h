@@ -23,6 +23,7 @@
 #include <afxext.h>         // MFC extensions
 #include <afxwinappex.h>
 
+#include <afxinet.h>
 
 #include <afxdisp.h>        // MFC Automation classes
 

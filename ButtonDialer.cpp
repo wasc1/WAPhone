@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -74,7 +74,7 @@ void CButtonDialer::PreSubclassWindow()
 	else {
 		dpiY = 96;
 	}
-	StringCchCopy(lf.lfFaceName, LF_FACESIZE, _T("Segoe UI"));
+	StringCchCopy(lf.lfFaceName, LF_FACESIZE, _T("Segoe UI")); // WAPHONE
 	m_FontLetters.CreateFontIndirect(&lf);
 
 	DWORD dwStyle = ::GetClassLong(m_hWnd, GCL_STYLE);
@@ -121,39 +121,29 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	CRect rtl = rt;
 	UINT state = lpDrawItemStruct->itemState;	//Get state of the button
+    
+    UINT uStyleTheme = RBS_NORMAL;
+    if (m_hTheme) {
+        if ((state & ODS_SELECTED)) {
+            uStyleTheme = PBS_PRESSED;
+        }
+        else if (GetCapture() == this) {
+            uStyleTheme = PBS_HOT;
+        }
+    }
 
-	if (!m_hTheme) {
-		UINT uStyle = DFCS_BUTTONPUSH;
-		if ((state & ODS_SELECTED)) {
-			uStyle |= DFCS_PUSHED;
-			rtl.left += 1;
-			rtl.top += 1;
-		}
-		dc.DrawFrameControl(rt, DFC_BUTTON, uStyle);
-	}
-	else {
-		COLORREF face = WAPhoneTheme::Surface();
-		COLORREF border = WAPhoneTheme::Border();
-		if ((state & ODS_SELECTED)) {
-			face = WAPhoneTheme::SurfacePressed();
-			border = WAPhoneTheme::Accent();
-			rtl.left += 1;
-			rtl.top += 1;
-		}
-		else if (GetCapture() == this) {
-			face = WAPhoneTheme::SurfaceHover();
-			border = WAPhoneTheme::Accent();
-		}
-		CBrush brush(face);
-		CPen pen(PS_SOLID, 1, border);
-		CPen* oldPen = dc.SelectObject(&pen);
-		CBrush* oldBrush = dc.SelectObject(&brush);
-		CRect rr = rt;
-		rr.DeflateRect(1, 1);
-		dc.RoundRect(rr, CPoint(MulDiv(7, dpiY, 96), MulDiv(7, dpiY, 96)));
-		dc.SelectObject(oldBrush);
-		dc.SelectObject(oldPen);
-	}
+    if (m_hTheme) {
+        WAPhoneTheme::DrawDialerKey(&dc, rt, (state & ODS_SELECTED) != 0, GetCapture() == this, dpiY); // WAPHONE
+    }
+    else {
+        UINT uStyle = DFCS_BUTTONPUSH;
+        if ((state & ODS_SELECTED)) {
+            uStyle |= DFCS_PUSHED;
+            rtl.left += 1;
+            rtl.top += 1;
+        }
+        dc.DrawFrameControl(rt, DFC_BUTTON, uStyle);
+    }
 
 	CString strTemp;
 	GetWindowText(strTemp);		// Get the caption which have been set
@@ -164,9 +154,15 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 
 	CString letters;
 	COLORREF crOldColor;
+    bool useTheme = false; // WAPHONE: texto com as cores do tema do WAPhone
 	if (!forceNumeric && m_map.Lookup(strTemp, letters)) {
 		rtl.left += x14;
-		dc.DrawText(strTemp, rtl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);		// Draw out the caption
+        if (useTheme) {
+            DrawThemeText(m_hTheme, dc.GetSafeHdc(), BP_PUSHBUTTON, uStyleTheme, strTemp, -1, DT_LEFT | DT_VCENTER | DT_SINGLELINE, 0, rtl);
+        }
+        else {
+            dc.DrawText(strTemp, rtl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
+        }
 		HFONT hOldFont = (HFONT)SelectObject(dc.m_hDC, m_FontLetters);
 		// Do your text drawing
 		rtl.left += x12;
@@ -184,7 +180,7 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		else {
 			crOldColor = dc.SetTextColor(WAPhoneTheme::MutedText());
 		}
-		dc.DrawText(strTemp, rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE);		// Draw out the caption
+		dc.DrawText(strTemp, rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
 		dc.SetTextColor(crOldColor);
 	}
 

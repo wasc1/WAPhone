@@ -107,4 +107,29 @@ namespace WAPhoneTheme
 		}
 		return defaultBrush;
 	}
+
+	void DrawDialerKey(CDC* pDC, const CRect& rect, bool pressed, bool hot, int dpi)
+	{
+		COLORREF face = Surface();
+		COLORREF border = Border();
+		if (pressed) {
+			face = SurfacePressed();
+			border = Accent();
+		}
+		else if (hot) {
+			face = SurfaceHover();
+			border = Accent();
+		}
+		CBrush brush(face);
+		CPen pen(PS_SOLID, 1, border);
+		CPen* oldPen = pDC->SelectObject(&pen);
+		CBrush* oldBrush = pDC->SelectObject(&brush);
+		CRect rr = rect;
+		rr.DeflateRect(1, 1);
+		int radius = MulDiv(7, dpi, 96);
+		pDC->RoundRect(rr, CPoint(radius, radius));
+		pDC->SelectObject(oldBrush);
+		pDC->SelectObject(oldPen);
+		pDC->SetTextColor(Text());
+	}
 }

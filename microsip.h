@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,26 +19,38 @@
 #pragma once
 
 #ifndef __AFXWIN_H__
-	#error "include 'stdafx.h' before including this file for PCH"
+#error "include 'stdafx.h' before including this file for PCH"
 #endif
 
 #include "resource.h"		// main symbols
 
-// CmicrosipApp:
-// See microsip.cpp for the implementation of this class
-//
+ // CmicrosipApp:
+ // See microsip.cpp for the implementation of this class
+ //
 
 class CmicrosipApp : public CWinAppEx
 {
 public:
-	CmicrosipApp();
+    CmicrosipApp();
 
-// Overrides
-	public:
-	virtual BOOL InitInstance();
-// Implementation
+    // Overrides
+public:
+    virtual BOOL InitInstance();
+    virtual int Run();
+    virtual int ExitInstance();
+    // Implementation
 
-	DECLARE_MESSAGE_MAP()
+    DECLARE_MESSAGE_MAP()
 };
 
 extern CmicrosipApp theApp;
+
+enum PreferredAppMode {
+    Default,
+    AllowDark,
+    ForceDark,
+    ForceLight,
+    Max
+};
+typedef PreferredAppMode(WINAPI* SetPreferredAppMode_t)(PreferredAppMode);
+extern SetPreferredAppMode_t SetPreferredAppMode;

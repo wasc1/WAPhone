@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2011-2024 MicroSIP (http://www.microsip.org)
+ * Copyright (C) 2011-2026 MicroSIP (http://www.microsip.org)
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -19,6 +19,8 @@
 #pragma once
 
 #include "global.h"
+#include "Domain/Shortcut.h"
+#include "Domain/Statistics.h"
 
 struct AccountSettings {
 
@@ -105,6 +107,8 @@ struct AccountSettings {
 
 	int activeTab;
 	bool alwaysOnTop;
+	bool skipMakeActivePrompt;
+	bool skipExternalLinkPrompt;
 	bool multiMonitor;
 	bool networkChanges;
 
@@ -148,6 +152,7 @@ struct AccountSettings {
 	CString appDataRoamingRoot;
 	CString appDataLocal;
 	CString appDataLocalRoot;
+	bool isPortable;
 
 	int checkUpdatesTime;
 
@@ -169,22 +174,24 @@ struct AccountSettings {
 
 	bool enableShortcuts;
 	bool shortcutsBottom;
-
 	AccountSettings();
 	void Init();
-	bool AccountLoad(int id, Account *account);
-	void AccountSave(int id, Account *account);
+	bool AccountLoad(int id, Account *account, CString filename = _T(""));
+	void AccountSave(int id, Account *account, CString filename = _T(""));
 	void AccountDelete(int id);
-	void SettingsSave();
+	void SettingsLoad(CString filename = _T(""));
+	void SettingsSave(CString filename = _T(""));
+    void GlobalSave(CString filename = _T(""));
 };
 
+extern Statistics statistics;
 extern AccountSettings accountSettings;
 extern int dpiY;
 extern bool firstRun;
 extern CTime startTime;
 
 CString ShortcutEncode(Shortcut *pShortcut);
-void ShortcutDecode(CString str, Shortcut *pShortcut);
-void ShortcutsLoad();
-void ShortcutsSave();
+void ShortcutDecode(const CString& str, Shortcut* pShortcut, bool noDefault = false);
+void ShortcutsLoad(CString filename = _T(""));
+void ShortcutsSave(CString filename = _T(""));
 extern CArray<Shortcut,Shortcut> shortcuts;

@@ -16,9 +16,10 @@
 * Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+#include "stdafx.h"
+
 #define THIS_FILENAME "Hid.cpp"
 
-#include "StdAfx.h"
 #include "Hid.h"
 
 #include <pjsua-lib/pjsua.h>
@@ -140,7 +141,7 @@ void CALLBACK Hid::TimerProc(HWND hWnd, UINT nMsg, UINT_PTR nIDEvent, DWORD dwTi
 				if (is_pjsua_running()) {
 					PJ_LOG(3, (THIS_FILENAME, "IN Event: Redial"));
 				}
-				mainDlg->pageDialer->OnBnClickedRedial();
+                mainDlg->Redial();
 			}
 			// end transform
 			//-- MUTE
@@ -206,7 +207,7 @@ void CALLBACK Hid::TimerProc(HWND hWnd, UINT nMsg, UINT_PTR nIDEvent, DWORD dwTi
 						if (is_pjsua_running()) {
 							PJ_LOG(3, (THIS_FILENAME, "IN Event: End call"));
 						}
-						call_hangup_all_noincoming(true);
+                        msip_call_hangup_all_noincoming(true);
 					}
 				}
 				else if (m_stateRing) {
