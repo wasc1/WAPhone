@@ -1,0 +1,295 @@
+Language Pack
+Language: Portuguese (Brasil)
+Authors: WAPhone
+Locale: 0416
+
+[Phone]
+Telefone
+[Logs]
+Historico
+[Contacts]
+Contatos
+[Account]
+Conta
+[Settings]
+Configuracoes
+[Shortcuts]
+Atalhos
+[Call]
+Ligar
+[Video Call]
+Chamada de video
+[Message]
+Mensagem
+[End]
+Encerrar
+[Hold]
+Espera
+[Call Transfer]
+Transferir
+[Mute Speaker]
+Silenciar alto-falante
+[Mute Microphone]
+Silenciar microfone
+[Speaker Level]
+Volume do alto-falante
+[Microphone Level]
+Volume do microfone
+[Voicemail Number]
+Correio de voz
+[Contact]
+Contato
+[Name]
+Nome
+[Number]
+Numero
+[Presence Subscription]
+Monitorar presenca
+[Starred]
+Favorito
+[First Name]
+Nome
+[Last Name]
+Sobrenome
+[Phone Number]
+Telefone
+[Mobile Number]
+Celular
+[E-mail Address]
+E-mail
+[Address]
+Endereco
+[City]
+Cidade
+[State]
+Estado
+[Postal Code]
+CEP
+[Comment]
+Comentario
+[OK]
+OK
+[Cancel]
+Cancelar
+[Incoming Call]
+Chamada recebida
+[close window to ignore call]
+feche a janela para ignorar
+[Answer]
+Atender
+[Decline]
+Recusar
+[Ignore]
+Ignorar
+[Last Call]
+Ultima chamada
+[Single Call Mode]
+Modo de chamada unica
+[Call Recording]
+Gravacao de chamadas
+[Call Forwarding]
+Encaminhamento de chamadas
+[Bring to Front on Incoming Call]
+Trazer para frente ao receber chamada
+[Enable Local Account]
+Ativar conta local
+[Call Waiting]
+Chamada em espera
+[Caller Number]
+Numero de origem
+[Active Calls]
+Chamadas ativas
+[Call Pickup]
+Captura de chamada
+[Account Name]
+Nome da conta
+[SIP Server]
+Servidor SIP
+[SIP Proxy]
+Proxy SIP
+[Hide Caller ID]
+Ocultar identificador
+[Menu]
+Menu
+[Add]
+Adicionar
+[Edit]
+Editar
+[Delete]
+Excluir
+[Copy]
+Copiar
+[Export]
+Exportar
+[Import]
+Importar
+[Save]
+Salvar
+[Close]
+Fechar
+[Exit]
+Sair
+[Always on Top]
+Sempre visivel
+[Dark Theme]
+Tema escuro
+[Compact Mode]
+Modo reduzido
+[Check for Updates]
+Verificar atualizacoes
+[No new version found]
+Nenhuma nova versao encontrada
+[Update checking is not configured for WAPhone yet.]
+A verificacao de atualizacoes ainda nao esta configurada para o WAPhone.
+[Update Available]
+Atualizacao disponivel
+[Do you want to update now?]
+Deseja atualizar agora?
+[Online]
+Online
+[Offline]
+Offline
+[Away]
+Ausente
+[Busy]
+Ocupado
+[Unknown]
+Desconhecido
+[Default]
+Padrao
+[Search]
+Pesquisar
+[Directory]
+Diretorio
+[Ringtone]
+Toque
+[Microphone Amplification]
+Amplificacao do microfone
+[Software Level Adjustment]
+Ajuste de nivel por software
+[Auto Answer]
+Atendimento automatico
+[Deny Incoming]
+Bloquear chamadas recebidas
+[Sound Events]
+Eventos sonoros
+[Audio Codecs]
+Codecs de audio
+[Video]
+Video
+[Log]
+Log
+[Close All]
+Fechar tudo
+[Select All]
+Selecionar tudo
+[Blind Transfer]
+Transferencia direta
+[Attended Transfer]
+Transferencia assistida
+[Merge]
+Unir
+[Merge All]
+Unir tudo
+[Separate]
+Separar
+[Separate All]
+Separar tudo
+[Disconnect]
+Desconectar
+[Redial]
+Rediscar
+[Backspace]
+Apagar
+[Clear]
+Limpar
+[Ringtone Volume]
+Volume do toque
+[Ring Device]
+Dispositivo de toque
+[Speaker]
+Alto-falante
+[Speakers]
+Alto-falantes
+[Microphone]
+Microfone
+[Available Codecs]
+Codecs disponiveis
+[Use Space key to enable selected codec]
+Use Espaco para ativar o codec selecionado
+[Enabled Codecs]
+Codecs ativados
+[Use Delele key to disable selected codec]
+Use Delete para desativar o codec selecionado
+[Force Codec for Incoming]
+Forcar codec em chamadas recebidas
+[Disable Video]
+Desativar video
+[Camera]
+Camera
+[Video Codec]
+Codec de video
+[Video Bitrate]
+Taxa de video
+[Source Port]
+Porta de origem
+[RTP Ports]
+Portas RTP
+[Nameserver]
+Servidor DNS
+[STUN Server]
+Servidor STUN
+[DTMF Method]
+Metodo DTMF
+[Feature Codes]
+Codigos de recurso
+[Directory of Users]
+Diretorio de usuarios
+[Default List Action]
+Acao padrao da lista
+[Handle Media Buttons]
+Usar botoes de midia
+[Headset Support]
+Suporte a headset
+[Enable Log File]
+Ativar arquivo de log
+[Random Popup Position]
+Posicao aleatoria do popup
+[Disable Messaging]
+Desativar mensagens
+[Multi Monitor Support]
+Suporte a varios monitores
+[Handle IP changes]
+Tratar mudancas de IP
+[Disable name lookup in directory]
+Desativar busca de nomes no diretorio
+[Run at System Startup]
+Iniciar com o Windows
+[Domain]
+Dominio
+[Login]
+Login
+[Password]
+Senha
+[Display Name]
+Nome de exibicao
+[Dialing Prefix]
+Prefixo de discagem
+[Dial Plan]
+Plano de discagem
+[Media Encryption]
+Criptografia de midia
+[Transport]
+Transporte
+[Public Address]
+Endereco publico
+[Register Refresh]
+Atualizacao do registro
+[Keep-Alive]
+Keep-Alive
+[Publish Presence]
+Publicar presenca
+[Allow IP Rewrite]
+Permitir reescrita de IP
+[Disable Session Timers]
+Desativar timers de sessao

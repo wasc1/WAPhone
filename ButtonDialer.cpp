@@ -20,6 +20,7 @@
 #include "ButtonDialer.h"
 #include "Strsafe.h"
 #include "const.h"
+#include "WAPhoneTheme.h"
 
 /////////////////////////////////////////////////////////////////////////////
 // CButtonDialer
@@ -73,7 +74,7 @@ void CButtonDialer::PreSubclassWindow()
 	else {
 		dpiY = 96;
 	}
-	StringCchCopy(lf.lfFaceName, LF_FACESIZE, _T("Microsoft Sans Serif"));
+	StringCchCopy(lf.lfFaceName, LF_FACESIZE, _T("Segoe UI"));
 	m_FontLetters.CreateFontIndirect(&lf);
 
 	DWORD dwStyle = ::GetClassLong(m_hWnd, GCL_STYLE);
@@ -131,16 +132,27 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		dc.DrawFrameControl(rt, DFC_BUTTON, uStyle);
 	}
 	else {
-		UINT uStyleTheme = RBS_NORMAL;
+		COLORREF face = WAPhoneTheme::Surface();
+		COLORREF border = WAPhoneTheme::Border();
 		if ((state & ODS_SELECTED)) {
-			uStyleTheme = PBS_PRESSED;
+			face = WAPhoneTheme::SurfacePressed();
+			border = WAPhoneTheme::Accent();
+			rtl.left += 1;
+			rtl.top += 1;
 		}
 		else if (GetCapture() == this) {
-			uStyleTheme = PBS_HOT;
+			face = WAPhoneTheme::SurfaceHover();
+			border = WAPhoneTheme::Accent();
 		}
-		DrawThemeBackground(m_hTheme, dc.m_hDC,
-			BP_PUSHBUTTON, uStyleTheme,
-			rt, NULL);
+		CBrush brush(face);
+		CPen pen(PS_SOLID, 1, border);
+		CPen* oldPen = dc.SelectObject(&pen);
+		CBrush* oldBrush = dc.SelectObject(&brush);
+		CRect rr = rt;
+		rr.DeflateRect(1, 1);
+		dc.RoundRect(rr, CPoint(MulDiv(7, dpiY, 96), MulDiv(7, dpiY, 96)));
+		dc.SelectObject(oldBrush);
+		dc.SelectObject(oldPen);
 	}
 
 	CString strTemp;
@@ -159,7 +171,7 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 		// Do your text drawing
 		rtl.left += x12;
 		rtl.right -= x4;
-		crOldColor = dc.SetTextColor(RGB(127, 127, 127));
+		crOldColor = dc.SetTextColor(WAPhoneTheme::MutedText());
 		dc.DrawText(letters, rtl, DT_LEFT | DT_VCENTER | DT_SINGLELINE);
 		dc.SetTextColor(crOldColor);
 		// Always select the old font back into the DC
@@ -167,10 +179,10 @@ void CButtonDialer::DrawItem(LPDRAWITEMSTRUCT lpDrawItemStruct)
 	}
 	else {
 		if (forceNumeric) {
-			crOldColor = dc.SetTextColor(RGB(80, 80, 80));
+			crOldColor = dc.SetTextColor(WAPhoneTheme::Text());
 		}
 		else {
-			crOldColor = dc.SetTextColor(RGB(127, 127, 127));
+			crOldColor = dc.SetTextColor(WAPhoneTheme::MutedText());
 		}
 		dc.DrawText(strTemp, rt, DT_CENTER | DT_VCENTER | DT_SINGLELINE);		// Draw out the caption
 		dc.SetTextColor(crOldColor);

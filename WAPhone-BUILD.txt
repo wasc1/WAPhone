@@ -1,0 +1,28 @@
+WAPhone build notes
+===================
+
+This folder is a separated WAPhone-branded copy of the MicroSIP source tree.
+
+Current status:
+- Product name: WAPhone
+- Company metadata: WAP
+- Project file: WAPhone.vcxproj
+- Windows SDK retargeted to 10.0.19041.0
+- Platform toolset retargeted to v143
+- MicroSIP update-check and crash-report endpoints disabled
+- Placeholder icons still use the original copied resources until the WAP logo is provided
+- Visual Studio 2022 MFC component installed on this machine
+- PJSIP/pjproject 2.15.1 was downloaded and built locally
+- Release build generated: Release\WAPhone.exe
+
+The project expects PJSIP and third-party dependency folders next to the project root:
+- ..\pjlib
+- ..\pjsip
+- ..\pjmedia
+- ..\pjnath
+- ..\pjlib-util
+- ..\third_party
+- ..\lib
+
+Build command used:
+"C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" WAPhone.vcxproj /p:Configuration=Release /p:Platform=Win32 /m

@@ -330,8 +330,10 @@ bool SelectSIPAccount(CString number, pjsua_acc_id& acc_id, pj_str_t* pj_uri)
 void OpenHelp(CString code)
 {
 	CString url = _T(_GLOBAL_HELP_WEBSITE);
-	url.Append(_T("#"));
-	MSIP::OpenURL(url + code);
+	if (!url.IsEmpty()) {
+		url.Append(_T("#"));
+		MSIP::OpenURL(url + code);
+	}
 }
 
 struct call_tonegen_data* call_init_tonegen(pjsua_call_id call_id)

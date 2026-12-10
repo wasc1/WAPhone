@@ -18,6 +18,7 @@
 
 #include "StdAfx.h"   
 #include "ButtonBottom.h"   
+#include "WAPhoneTheme.h"
 
  // CButtonBottom   
 IMPLEMENT_DYNAMIC(CButtonBottom, CMFCButton)
@@ -28,11 +29,11 @@ CButtonBottom::CButtonBottom()
 	m_bDrawFocus = FALSE;
 	m_bHighlightChecked = FALSE;
 
-	m_clrButton = RGB(255, 255, 255);
-	m_clrButtonHover = RGB(224, 238, 249);
-	m_clrButtonPushed = RGB(92, 145, 219);
-	m_clrButtonText = RGB(0, 0, 0);
-	m_clrButtonTextPushed = RGB(255, 255, 255);
+	m_clrButton = WAPhoneTheme::Surface();
+	m_clrButtonHover = WAPhoneTheme::SurfaceHover();
+	m_clrButtonPushed = WAPhoneTheme::Accent();
+	m_clrButtonText = WAPhoneTheme::Text();
+	m_clrButtonTextPushed = WAPhoneTheme::AccentText();
 }
 
 CButtonBottom::~CButtonBottom()
@@ -67,6 +68,11 @@ void CButtonBottom::OnKillFocus(CWnd* pNewWnd)
 
 void CButtonBottom::DrawItem(LPDRAWITEMSTRUCT lpDIS)
 {
+	m_clrButton = WAPhoneTheme::Surface();
+	m_clrButtonHover = WAPhoneTheme::SurfaceHover();
+	m_clrButtonPushed = WAPhoneTheme::Accent();
+	m_clrButtonText = WAPhoneTheme::Text();
+	m_clrButtonTextPushed = WAPhoneTheme::AccentText();
 	if (m_bCheckButton && m_bChecked) {
 		m_clrFace = m_clrButtonPushed;
 		m_clrRegular = m_clrButtonTextPushed;

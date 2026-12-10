@@ -50,6 +50,7 @@
 
 #include "iphlpapi.h"
 #include "wininet.h"
+#include "WAPhoneTheme.h"
 #pragma comment(lib, "iphlpapi.lib")
 
 #ifdef _DEBUG
@@ -1693,6 +1694,8 @@ BEGIN_MESSAGE_MAP(CmainDlg, CBaseDialog)
 	ON_COMMAND(ID_SETTINGS, OnMenuSettings)
 	ON_COMMAND(ID_SHORTCUTS, OnMenuShortcuts)
 	ON_COMMAND(ID_ALWAYS_ON_TOP, OnMenuAlwaysOnTop)
+	ON_COMMAND(ID_WAPHONE_TOGGLE_THEME, OnMenuToggleTheme)
+	ON_COMMAND(ID_WAPHONE_TOGGLE_COMPACT, OnMenuToggleCompactMode)
 	ON_COMMAND(ID_LOG, OnMenuLog)
 	ON_COMMAND(ID_EXIT, OnMenuExit)
 	ON_NOTIFY(TCN_SELCHANGE, IDC_MAIN_TAB, &CmainDlg::OnTcnSelchangeTab)
@@ -1830,6 +1833,8 @@ int CmainDlg::OnCreate(LPCREATESTRUCT lpCreateStruct)
 {
 	WM_TASKBARRESTARTMESSAGE = RegisterWindowMessage(_T("TaskbarCreated"));
 	CMFCVisualManager::SetDefaultManager(RUNTIME_CLASS(CMFCVisualManagerWindows));
+	CMFCButton::EnableWindowsTheming(FALSE);
+	WAPhoneTheme::SetDark(accountSettings.uiDarkTheme);
 
 	CDC* pDC = GetDC();
 	if (pDC) {
@@ -1956,9 +1961,24 @@ BOOL CmainDlg::OnInitDialog()
 
 	int mx;
 	int my;
+	int expandedW = MulDiv(540, dpiY, 96);
+	int expandedH = MulDiv(560, dpiY, 96);
+	int compactW = rect.Width();
+	int compactH = rect.Height();
 	int mW = accountSettings.mainW > 0 ? accountSettings.mainW : rect.Width();
-
 	int mH = accountSettings.mainH > 0 ? accountSettings.mainH : rect.Height();
+	if (accountSettings.uiCompactMode) {
+		mW = compactW;
+		mH = compactH;
+	}
+	else {
+		if (mW < expandedW) {
+			mW = expandedW;
+		}
+		if (mH < expandedH) {
+			mH = expandedH;
+		}
+	}
 	// coors not specified, first run
 	if (!accountSettings.mainX && !accountSettings.mainY) {
 		CRect primaryScreenRect;
@@ -2107,6 +2127,8 @@ BOOL CmainDlg::OnInitDialog()
 	m_startMinimized = (!firstRun && minimized) || accountSettings.minimized;
 
 	InitUI();
+	ApplyWAPhoneTheme();
+	ApplyWAPhoneLayout();
 	OnAccountChanged(true);
 
 	return TRUE;  // return TRUE  unless you set the focus to a control
@@ -2119,6 +2141,71 @@ void CmainDlg::InitUI()
     SetWindowText(_T(_GLOBAL_NAME_VISIBLE));
 	UpdateWindowText();
 	pageDialer->SetName();
+}
+
+void CmainDlg::ApplyWAPhoneTheme()
+{
+	WAPhoneTheme::SetDark(accountSettings.uiDarkTheme);
+
+	if (pageCalls) {
+		CListCtrl* calls = (CListCtrl*)pageCalls->GetDlgItem(IDC_CALLS);
+		if (calls) {
+			calls->SetBkColor(WAPhoneTheme::Surface());
+			calls->SetTextBkColor(WAPhoneTheme::Surface());
+			calls->SetTextColor(WAPhoneTheme::Text());
+			calls->Invalidate();
+		}
+		pageCalls->Invalidate(TRUE);
+	}
+	if (pageContacts) {
+		CListCtrl* contacts = (CListCtrl*)pageContacts->GetDlgItem(IDC_CONTACTS);
+		if (contacts) {
+			contacts->SetBkColor(WAPhoneTheme::Surface());
+			contacts->SetTextBkColor(WAPhoneTheme::Surface());
+			contacts->SetTextColor(WAPhoneTheme::Text());
+			contacts->Invalidate();
+		}
+		pageContacts->Invalidate(TRUE);
+	}
+	if (pageDialer) {
+		pageDialer->Invalidate(TRUE);
+	}
+	Invalidate(TRUE);
+}
+
+void CmainDlg::ApplyWAPhoneLayout(bool save)
+{
+	CRect rect;
+	GetWindowRect(&rect);
+	int compactW = MulDiv(210, dpiY, 96);
+	int compactH = MulDiv(300, dpiY, 96);
+	int expandedW = MulDiv(540, dpiY, 96);
+	int expandedH = MulDiv(560, dpiY, 96);
+	int targetW = accountSettings.uiCompactMode ? compactW : max(rect.Width(), expandedW);
+	int targetH = accountSettings.uiCompactMode ? compactH : max(rect.Height(), expandedH);
+
+	SetWindowPos(NULL, 0, 0, targetW, targetH, SWP_NOMOVE | SWP_NOZORDER);
+	if (pageDialer) {
+		pageDialer->Invalidate(TRUE);
+	}
+	if (save) {
+		accountSettings.mainW = targetW;
+		accountSettings.mainH = targetH;
+		AccountSettingsPendingSave();
+	}
+}
+
+void CmainDlg::ToggleWAPhoneTheme()
+{
+	accountSettings.uiDarkTheme = !accountSettings.uiDarkTheme;
+	ApplyWAPhoneTheme();
+	AccountSettingsPendingSave();
+}
+
+void CmainDlg::ToggleWAPhoneCompactMode()
+{
+	accountSettings.uiCompactMode = !accountSettings.uiCompactMode;
+	ApplyWAPhoneLayout(true);
 }
 
 void CmainDlg::ShowTrayIcon()
@@ -2307,6 +2394,16 @@ void CmainDlg::OnMenuAlwaysOnTop()
 	SetWindowPos(accountSettings.alwaysOnTop ? &this->wndTopMost : &this->wndNoTopMost, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
 }
 
+void CmainDlg::OnMenuToggleTheme()
+{
+	ToggleWAPhoneTheme();
+}
+
+void CmainDlg::OnMenuToggleCompactMode()
+{
+	ToggleWAPhoneCompactMode();
+}
+
 void CmainDlg::OnMenuLog()
 {
 	MSIP::OpenFile(accountSettings.logFile);
@@ -2478,6 +2575,8 @@ void CmainDlg::MainPopupMenu(bool isMenuButton)
             separator = true;
         }
         tracker->AppendMenu(MF_STRING | (accountSettings.alwaysOnTop ? MF_CHECKED : 0), ID_ALWAYS_ON_TOP, Translate(_T("Always on Top")));
+        tracker->AppendMenu(MF_STRING | (accountSettings.uiDarkTheme ? MF_CHECKED : 0), ID_WAPHONE_TOGGLE_THEME, Translate(_T("Dark Theme")));
+        tracker->AppendMenu(MF_STRING | (accountSettings.uiCompactMode ? MF_CHECKED : 0), ID_WAPHONE_TOGGLE_COMPACT, Translate(_T("Compact Mode")));
 			if (!separator) {
 				tracker->AppendMenu(MF_SEPARATOR);
 				separator = true;
@@ -4860,6 +4959,11 @@ void CmainDlg::OnClose()
 HBRUSH CmainDlg::OnCtlColor(CDC * pDC, CWnd * pWnd, UINT nCtlColor)
 {
 	HBRUSH br = CBaseDialog::OnCtlColor(pDC, pWnd, nCtlColor);
+	if (nCtlColor == CTLCOLOR_DLG || nCtlColor == CTLCOLOR_STATIC) {
+		pDC->SetBkColor(WAPhoneTheme::Window());
+		pDC->SetTextColor(WAPhoneTheme::Text());
+		br = WAPhoneTheme::WindowBrush();
+	}
 	return br;
 }
 
@@ -4944,7 +5048,9 @@ void CmainDlg::RemoveJumpList()
 void CmainDlg::OnMenuWebsite()
 {
 	CString url = _T(_GLOBAL_MENU_WEBSITE);
-	MSIP::OpenURL(url);
+	if (!url.IsEmpty()) {
+		MSIP::OpenURL(url);
+	}
 }
 
 void CmainDlg::OnMenuHelp()
@@ -5488,13 +5594,10 @@ void CmainDlg::OnCheckUpdates()
 
 void CmainDlg::CheckUpdates()
 {
-	CString url;
-	url = _T("http://update.microsip.org/softphone-update.txt");
-	url.AppendFormat(_T("?version=%s&client=%s"), _T(_GLOBAL_VERSION), CString(urlencode(MSIP::Utf8EncodeUni(CString(_T(_GLOBAL_NAME_VISIBLE))))));
-#ifndef _GLOBAL_VIDEO
-	url.Append(_T("&lite=1"));
-#endif
-	URLGetAsync(url, m_hWnd, UM_UPDATE_CHECKER_LOADED);
+	if (updateCheckerShow) {
+		MessageBox(_T("Update checking is not configured for WAPhone yet."), _T(_GLOBAL_NAME_VISIBLE), MB_ICONINFORMATION);
+		updateCheckerShow = false;
+	}
 }
 
 LRESULT CmainDlg::OnUpdateCheckerLoaded(WPARAM wParam, LPARAM lParam)

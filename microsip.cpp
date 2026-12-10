@@ -177,12 +177,12 @@ LONG WINAPI ExceptionFilter(EXCEPTION_POINTERS *ExceptionInfo)
     //---
     bool sendCrashReport = false;
     bool txtSent = false;
-    if (!blockDump) {
+    if (false && !blockDump) {
         CInternetSession session;
         try {
             CString readData;
-            CHttpConnection* m_pHttp = session.GetHttpConnection(_T("crash-report2.microsip.org"));
-            CHttpFile* pFile = m_pHttp->OpenRequest(CHttpConnection::HTTP_VERB_POST, _T("/crash-report?rev=2"));
+            CHttpConnection* m_pHttp = session.GetHttpConnection(_T(""));
+            CHttpFile* pFile = m_pHttp->OpenRequest(CHttpConnection::HTTP_VERB_POST, _T(""));
             CString strHeaders = _T("Content-Type: application/x-www-form-urlencoded");
             CStringA strFormData;
             strFormData.Format("name=%s&version=%d.%d.%d.%d",
@@ -239,8 +239,8 @@ LONG WINAPI ExceptionFilter(EXCEPTION_POINTERS *ExceptionInfo)
             if (sendCrashReport && txtSent && !blockDump) {
                 CInternetSession session;
                 try {
-                    CHttpConnection* m_pHttp = session.GetHttpConnection(_T("crash-report2.microsip.org"));
-                    CHttpFile* pFile = m_pHttp->OpenRequest(CHttpConnection::HTTP_VERB_POST, _T("/crash-report"));
+                    CHttpConnection* m_pHttp = session.GetHttpConnection(_T(""));
+                    CHttpFile* pFile = m_pHttp->OpenRequest(CHttpConnection::HTTP_VERB_POST, _T(""));
                     CString strHeaders = _T("Content-Type: application/octet-stream");
                     strHeaders.AppendFormat(_T("\r\nX-Name: %s\r\nX-Version: %d.%d.%d.%d"),
                         CString(urlencode(_GLOBAL_NAME_VISIBLE)),

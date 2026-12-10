@@ -26,6 +26,7 @@
 #include "langpack.h"
 #include "Hid.h"
 #include "ButtonSafe.h"
+#include "WAPhoneTheme.h"
 
 static CString digitsDTMFDelayed;
 
@@ -357,6 +358,7 @@ BOOL Dialer::OnInitDialog()
 	CFont* font = this->GetFont();
 	LOGFONT lf;
 	font->GetLogFont(&lf);
+	StringCchCopy(lf.lfFaceName, LF_FACESIZE, _T("Segoe UI"));
 
 	lf.lfHeight = -MulDiv(11, dpiY, 96);
 	m_font_shortcuts.CreateFontIndirect(&lf);
@@ -479,10 +481,10 @@ BOOL Dialer::OnInitDialog()
 	GetDlgItem(IDC_REDIAL)->SetFont(&m_font);
 	GetDlgItem(IDC_DELETE)->SetFont(&m_font);
 
-	m_ButtonCall.m_FaceColor = _GLOBAL_DIALER_CALL_COLOR;
-	m_ButtonCall.m_TextColor = RGB(255, 255, 255);
-	m_ButtonEnd.m_FaceColor = _GLOBAL_DIALER_END_COLOR;
-	m_ButtonEnd.m_TextColor = RGB(255, 255, 255);
+	m_ButtonCall.m_FaceColor = WAPhoneTheme::Success();
+	m_ButtonCall.m_TextColor = WAPhoneTheme::AccentText();
+	m_ButtonEnd.m_FaceColor = WAPhoneTheme::Danger();
+	m_ButtonEnd.m_TextColor = WAPhoneTheme::AccentText();
 	m_ButtonEnd.EnableWindow(m_ButtonEnd.IsWindowEnabled());
 	m_ButtonCall.SetFont(&m_font_call);
 	m_ButtonEnd.SetFont(&m_font_call);
@@ -1006,12 +1008,17 @@ BOOL Dialer::PreTranslateMessage(MSG* pMsg)
 HBRUSH Dialer::OnCtlColor(CDC* pDC, CWnd *pWnd, UINT nCtlColor)
 {
 	HBRUSH br = CBaseDialog::OnCtlColor(pDC, pWnd, nCtlColor);
+	if (nCtlColor == CTLCOLOR_DLG || nCtlColor == CTLCOLOR_STATIC) {
+		pDC->SetBkColor(WAPhoneTheme::Window());
+		pDC->SetTextColor(WAPhoneTheme::Text());
+		br = WAPhoneTheme::WindowBrush();
+	}
 	if (pWnd == &m_ButtonMinusInput
 		|| pWnd == &m_ButtonMinusOutput
 		|| pWnd == &m_ButtonPlusInput
 		|| pWnd == &m_ButtonPlusOutput
 		) {
-		pDC->SetTextColor(RGB(127, 127, 127));
+		pDC->SetTextColor(WAPhoneTheme::MutedText());
 	}
 	return br;
 }
