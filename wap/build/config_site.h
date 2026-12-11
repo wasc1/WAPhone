@@ -20,3 +20,9 @@
 #define PJMEDIA_HAS_BCG729 1
 /* bcg729 compilado como biblioteca estatica (sem __declspec(dllimport)). */
 #define BCG729_STATIC 1
+
+/* TLS (contas com transport=tls) via Schannel, nativo do Windows. */
+#define PJ_HAS_SSL_SOCK 1
+#define PJ_SSL_SOCK_IMP PJ_SSL_SOCK_IMP_SCHANNEL
+/* O buffer TLS do Schannel usa este tamanho: precisa caber um registro TLS inteiro (ate 16 KB). */
+#define PJSIP_MAX_PKT_LEN 20000
