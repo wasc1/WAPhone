@@ -18,7 +18,7 @@
 // Versao do WAPhone, independente da versao do MicroSIP (_GLOBAL_VERSION).
 // E comparada com a tag da ultima Release publicada no GitHub (ex.: v1.0.0).
 // Aumente este numero a cada Release.
-#define WAPHONE_VERSION "1.0.0"
+#define WAPHONE_VERSION "1.1.0"
 
 // Repositorio no GitHub, no formato "dono/repositorio".
 // Vazio = verificacao de atualizacao desativada.
